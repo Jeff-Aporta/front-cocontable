@@ -10,7 +10,13 @@
  *
  * Lee también las llaves viejas (`iswc-app-cfg`, `iswc-theme`, `iswc-palette`) por si el kit aún no
  * las migró en este navegador; no escribe nada (la migración es de `core/app-init.ts`).
+ *
+ * También deja la lista de tags del arranque en `globalThis.__COCO_TAGS__`: el script de arranque (módulo) la
+ * usa para pedir al loader el LOTE del kit y el bundle de la app, sin esperar a ningún módulo extra (los dos ya
+ * vienen precargados por el HTML).
  */
+import { KIT_TAGS, tagsArranque } from './kit-tags.js';
+
 (function () {
   type Estado = { theme?: unknown; palette?: unknown };
   const raiz = document.documentElement;
@@ -50,4 +56,6 @@
   raiz.classList.toggle('theme-dark', tema === 'dark');
   raiz.classList.toggle('theme-light', tema === 'light');
   raiz.dataset.palette = texto(q.palette) || texto(cfg.palette) || leer('iswc-palette') || raiz.dataset.palette || 'delfin';
+  // Tags del arranque: el script de arranque los pide al loader (el lote del kit y el bundle de la app).
+  (globalThis as { __COCO_TAGS__?: { kit: string[]; app: string[] } }).__COCO_TAGS__ = { kit: [...KIT_TAGS], app: tagsArranque() };
 })();

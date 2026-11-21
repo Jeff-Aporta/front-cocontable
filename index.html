@@ -11,74 +11,48 @@
 <meta name="cocontable-api" content="https://api-cocontable.jeffaporta.workers.dev/api">
 <meta name="cocontable-api-local" content="http://127.0.0.1:8421/api">
 
-<!-- Tema antes del primer pintado: ?s= (theme/palette) > localStorage del kit > claro. Script plano. -->
-<script src="./dist/cdn/boot.js?v=ww0618"></script>
+<!-- Tema antes del primer pintado: ?s= (theme/palette) > localStorage del kit > claro. Script plano.
+     Deja además (globalThis.__COCO_TAGS__) la lista de tags del arranque, para que el script de arranque
+     no espere a ningún módulo extra. -->
+<script src="./dist/cdn/boot.js?v=u0frab"></script>
 <link rel="stylesheet" href="./dist/cdn/styles/app.css?v=w6rdb3">
-<!-- 1) Import map (alias del kit y zod al pin), precarga del cierre del kit y de la app, hojas base del kit sin bloquear,
-     loader del kit (.min.mjs) y registrador `cocoLoader.min.mjs`. Lo escribe `deno task build` (construirApp del
-     kit, desde src/utils/build.ts) entre las marcas: no editar a mano. -->
+<!-- 1) Import map (alias del kit y zod al pin), LOTE del kit (un módulo con los tags del kit que usa la página),
+     bundle de la app (un módulo con todos los componentes y vistas), hojas base del kit sin bloquear, loader del
+     kit (.min.mjs) y registrador `cocoLoader.min.mjs`. Lo escribe `deno task build` (construirApp del kit,
+     desde src/utils/build.ts) entre las marcas: no editar a mano. -->
 <!-- iswc:precarga:inicio -->
-<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/lib/zod.min.mjs"}}</script>
-<meta name="iswc-precargado" content="b6fcbdc395b70cfb0013b1a9c255f331547adaaa">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-2GHB5Y6L.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-4IEYSW7L.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-CMZVHIC2.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-DKYDCFSD.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-FZCPQKWI.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-IWE2M5AU.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-KYFMDOVU.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-O3T3RMHY.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-P6XCOQUR.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-TLIPDXMZ.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-TPHMQPBF.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-UFMSFUKG.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-USDNRHPF.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/core/iswc-element.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/core/loader.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/feedback/toast.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/layout/split-panel.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/media/icon.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/lib/zod.min.mjs">
-<link rel="modulepreload" href="./dist/cdn/_chunks/chunk-AKEUOUGD.mjs">
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/lib/zod.min.mjs"}}</script>
+<meta name="iswc-precargado" content="8255b7a8f45cf8fbab3007e62e7ccc45867d61cf">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/_chunks/chunk-5XFYD3KA.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/_chunks/chunk-7KABUODH.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/_chunks/chunk-CMZVHIC2.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/_chunks/chunk-FZCPQKWI.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="./dist/cdn/kit-lote.min.mjs?v=v40us6">
 <link rel="modulepreload" href="./dist/cdn/_chunks/chunk-FWBWSRYW.mjs">
-<link rel="modulepreload" href="./dist/cdn/_chunks/chunk-GGVZSNJM.mjs">
-<link rel="modulepreload" href="./dist/cdn/_chunks/chunk-MIEOAD4B.mjs">
-<link rel="modulepreload" href="./dist/cdn/_chunks/chunk-NRLFYOK2.mjs">
-<link rel="modulepreload" href="./dist/cdn/_chunks/chunk-PKZXMKY2.mjs">
-<link rel="modulepreload" href="./dist/cdn/_chunks/chunk-S2UQG6QD.mjs">
-<link rel="modulepreload" href="./dist/cdn/_chunks/chunk-UQNNCJD3.mjs">
-<link rel="modulepreload" href="./dist/cdn/_chunks/chunk-URDZE3F7.mjs">
-<link rel="modulepreload" href="./dist/cdn/js/components/coco/coco-acceso.min.mjs?v=m8nvbb">
-<link rel="modulepreload" href="./dist/cdn/js/components/coco/coco-app.min.mjs?v=qn87y9">
-<link rel="modulepreload" href="./dist/cdn/js/components/coco/coco-catalogo.min.mjs?v=v6r6vp">
-<link rel="modulepreload" href="./dist/cdn/js/components/coco/coco-ficha.min.mjs?v=3vtwbd">
-<link rel="modulepreload" href="./dist/cdn/js/components/coco/coco-tabla.min.mjs?v=obs7mk">
-<link rel="modulepreload" href="./dist/cdn/view/ajustes/components/coco-ajustes.min.mjs?v=244ovn">
-<link rel="modulepreload" href="./dist/cdn/view/cartera/components/coco-caja.min.mjs?v=d93q9q">
-<link rel="modulepreload" href="./dist/cdn/view/cartera/components/coco-cartera.min.mjs?v=r3u6is">
-<link rel="modulepreload" href="./dist/cdn/view/contabilidad/components/coco-comprobantes.min.mjs?v=qqa9rd">
-<link rel="modulepreload" href="./dist/cdn/view/informes/components/coco-informes.min.mjs?v=wjnc7c">
-<link rel="modulepreload" href="./dist/cdn/view/inicio/components/coco-inicio.min.mjs?v=jz24m5">
-<link rel="modulepreload" href="./dist/cdn/view/ventas/components/coco-documentos.min.mjs?v=shwsos">
-<link rel="modulepreload" href="./dist/cdn/view/ventas/components/coco-factura.min.mjs?v=mu6a5y">
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/is-base.min.css"></noscript>
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/palettes.min.css"></noscript>
-<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa/dist/cdn/core/loader.min.mjs"></script>
-<script type="module" src="./dist/cdn/cocoLoader.min.mjs?v=96xvf5"></script>
+<link rel="modulepreload" href="./dist/cdn/js/app/app.min.mjs?v=qdr2m9">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="./dist/cdn/cocoLoader.min.mjs?v=28oxxj"></script>
 <!-- iswc:precarga:fin -->
-<!-- 2) Arranque: tags del kit y de la app, marca de lista con watchdog. -->
+<!-- 2) Arranque: el loader pide el LOTE del kit y el bundle de la app (los dos ya precargados por el HTML, en
+     paralelo), marca de lista con watchdog. -->
 <script type="module">
   const L = globalThis.iswcLoader;
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   const watchdog = setTimeout(() => { console.warn('[coco] el arranque excedió 6 s; se revela la página'); listo(); }, 6000);
   try {
     if (!L) throw new Error('falta iswcLoader');
-    const { KIT_TAGS, tagsArranque } = await import('./dist/cdn/js/kit-tags.min.mjs?v=5l0umj');
-    await L.load(...KIT_TAGS, ...tagsArranque());
+    const t = globalThis.__COCO_TAGS__;
+    if (!t) throw new Error('falta la lista de tags (boot.js)');
+    await L.load(...t.kit, ...t.app);
   } catch (e) {
     console.warn('[coco] arranque', e);
   } finally {

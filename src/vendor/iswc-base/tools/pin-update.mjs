@@ -1,4 +1,4 @@
-// @vendor is-webcomponents@b6fcbdc395b70cfb0013b1a9c255f331547adaaa dist/cdn/vendor-distributions/shared/tools/pin-update.mjs
+// @vendor is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf dist/cdn/vendor-distributions/shared/tools/pin-update.mjs
 // No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
 // @vendor 2026-10-13T21:34:50.004Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/tools/pin-update.mjs
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/06-pines-y-vendor.md

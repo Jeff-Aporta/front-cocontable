@@ -18,7 +18,6 @@ export const KIT_TAGS = [
   'iswc-button',
   'iswc-callout',
   'iswc-card',
-  'iswc-code',
   'iswc-dialog',
   'iswc-drawer',
   'iswc-empty-state',
@@ -40,6 +39,62 @@ export const KIT_TAGS = [
  * `src/vendor/iswc-base/deps.json` (`tags[tag]`) y emite un `<link rel="modulepreload">` por ruta en cada HTML.
  */
 export const SHELL_CRITICO = ['iswc-icon', 'iswc-split-panel', 'iswc-toast'] as const satisfies readonly (typeof KIT_TAGS)[number][];
+
+/**
+ * Hijos que piden los componentes del kit (`static deps`) y que la copia local del ag-grid crea al vuelo.
+ *
+ * El LOTE (un solo módulo con todo el kit que usa la página) tiene que ser CERRADO bajo esos hijos: si un hijo
+ * falta, el loader lo pide al kit y entra OTRA copia del core (el aviso del kit: «un hijo que falte se pide al kit y
+ * trae otra copia del core»). Con estos cuatro, la grilla local (checkbox, botón de check, calendario y menú
+ * contextual) queda servida por el lote y no por el CDN.
+ */
+export const HIJOS_KIT = [
+  'iswc-checkbox',
+  'iswc-check-icon-button',
+  'iswc-context-menu',
+  'iswc-date-picker',
+] as const;
+
+/**
+ * Tags del kit que van en el LOTE (`dist/cdn/kit-lote.min.mjs`): KIT_TAGS más sus hijos. El build lo arma desde el
+ * PIN publicado (`construirLoteKit` del kit) y el registrador lo publica con `registerApp`: `load()` y `ensure()`
+ * piden el lote en vez de un módulo por tag (una ráfaga en vez de ~40 peticiones).
+ *
+ * ORDEN TOPOLÓGICO (hijos antes que padres). En un módulo único, si un padre se registra antes que su hijo, el
+ * `connectedCallback` del padre pide al loader ese hijo (`static deps` + `ensure`) y el loader lo baja OTRA vez al
+ * kit: peticiones duplicadas y una segunda copia del core. Por eso el lote entra en este orden:
+ *
+ *   iswc-icon, iswc-bar-chart, iswc-callout, iswc-card, iswc-context-menu, iswc-split-panel,
+ *   iswc-stat, iswc-tab-group, iswc-textarea, iswc-toast   → sin hijos
+ *   iswc-button, iswc-checkbox, iswc-check-icon-button, iswc-empty-state, iswc-input, iswc-palette-selector,
+ *   iswc-switch                                             → dependen de iswc-icon
+ *   iswc-tag                                                → depende de iswc-icon y iswc-button
+ *   iswc-date-picker, iswc-dialog, iswc-drawer, iswc-select  → dependen de lo de arriba
+ */
+export const LOTE_TAGS = [
+  'iswc-icon',
+  'iswc-bar-chart',
+  'iswc-callout',
+  'iswc-card',
+  'iswc-context-menu',
+  'iswc-split-panel',
+  'iswc-stat',
+  'iswc-tab-group',
+  'iswc-textarea',
+  'iswc-toast',
+  'iswc-button',
+  'iswc-checkbox',
+  'iswc-check-icon-button',
+  'iswc-empty-state',
+  'iswc-input',
+  'iswc-palette-selector',
+  'iswc-switch',
+  'iswc-tag',
+  'iswc-date-picker',
+  'iswc-dialog',
+  'iswc-drawer',
+  'iswc-select',
+] as const;
 
 export const PREFIJO = 'coco';
 
