@@ -1,4 +1,9 @@
 <!-- Copia de skills/iswc-base/PROMPT.md del kit Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf. No editar: se refresca con `deno task vendor:iswc`. -->
+---
+title: "ISWC (Instrucciones para LLM)"
+description: "Prompt de sistema para los agentes que trabajan con ISWC: las reglas del stack."
+---
+
 <!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/PROMPT.md -->
 # ISWC (Instrucciones para LLM)
 

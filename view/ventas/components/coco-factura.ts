@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * <coco-factura> — digitación de un documento con renglones: factura de venta (FV), tirilla POS, cotización (COT),
  * remisión (REM) o factura de compra (FC).

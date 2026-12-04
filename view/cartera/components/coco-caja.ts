@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * <coco-caja> — cierre de caja del día: lo que el sistema espera (ventas y recibos en efectivo, otros medios, egresos en
  * efectivo), la base con que se abrió y lo contado; al cerrar guarda la diferencia (sobrante o faltante). Debajo, los

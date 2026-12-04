@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * catalogos.ts — definición declarativa de los catálogos (tabla + ficha por pestañas). `<coco-catalogo>` pinta cualquiera
  * de ellos: para agregar un catálogo o un campo se toca SOLO este archivo. Las rutas son las del CRUD de DER del API.

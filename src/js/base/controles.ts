@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/iswc/nuevo-componente.md
+// @contexto AGENTS.md · agents/specs/iswc/nuevo-componente.md
 /**
  * controles.ts — fábricas de controles del kit ya cableados (selector con opciones, campo con valor y aviso de cambio)
  * y lectura segura del `detail` de un evento. Evita repetir en cada vista el mismo armado de `<iswc-select>`.

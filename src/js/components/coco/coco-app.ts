@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * <coco-app> — shell de CoContable. SIN barra superior: todo el control vive en el panel izquierdo.
  *

@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/iswc/nuevo-componente.md
+// @contexto AGENTS.md · agents/specs/iswc/nuevo-componente.md
 /**
  * <coco-tabla> — tabla de datos de CoContable sobre `<iswc-ag-grid>` del kit: recibe columnas declarativas (texto,
  * dinero, número, fecha, sí/no, estado) y filas del API, y avisa la fila elegida. No conoce ninguna ruta del API.

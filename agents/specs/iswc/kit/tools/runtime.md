@@ -1,4 +1,9 @@
 <!-- Copia de skills/iswc-base/tools/runtime.md del kit Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf. No editar: se refresca con `deno task vendor:iswc`. -->
+---
+title: "`/iswc-base:runtime` — APIs sin custom element"
+description: "Herramientas del kit que no son tags iswc-*: APIs, esquemas y pruebas."
+---
+
 <!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/tools/runtime.md -->
 # `/iswc-base:runtime` — APIs sin custom element
 

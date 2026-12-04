@@ -1,3 +1,8 @@
+---
+title: "agents/specs/foundation/20-componentes-y-vistas.md"
+description: "Cómo se define un componente coco-*, cómo se registra y cómo se define una vista con el catálogo del kit."
+---
+
 # 20 — Componentes, vistas y kit
 
 > Alcance: cómo se define un componente `coco-*`, cómo se registra, cómo se define una vista

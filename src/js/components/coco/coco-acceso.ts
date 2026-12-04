@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/iswc/nuevo-componente.md
+// @contexto AGENTS.md · agents/specs/iswc/nuevo-componente.md
 /**
  * <coco-acceso> — diálogo para iniciar sesión o crear la cuenta. Llama al API por `core/api.ts` y, al entrar, la sesión
  * avisa a toda la app (`coco:sesion`). La contraseña nunca se guarda ni se escribe en ningún registro.

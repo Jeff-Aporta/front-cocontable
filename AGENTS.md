@@ -4,12 +4,72 @@ Interfaz de **CoContable** (contabilidad, facturación, inventario y cartera par
 
 Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/tree/main/skills/stack-apps). Estándar de apps: skill `iswc-foundation` (instalada en Claude).
 
+> **Índice exhaustivo de los `.md` de este repo (cero huérfanos).**
+
+<!-- INICIO ÍNDICE GENERADO POR migrar-agents.mjs -->
+## Especificaciones
+
+- [FOUNDATION](agents/specs/FOUNDATION.md) — Prompt guía para reconstruir la app SOLO desde las specs (agentes HOW a ciegas), cumpliendo cada requisito [W-], [HW-] y [HS-].
+- [README](agents/specs/README.md) — Índice de las specs de CoContable: la fundación normativa, el W2H, el estándar de redacción y las skills del kit.
+- [W2H](agents/specs/W2H.md) — Pasos para mantener las specs fundación al día en cada cambio (What → How) antes de cerrar el trabajo.
+- [especificar-what](agents/specs/especificar-what.md) — Cómo se escriben specs y pruebas en una app ISWC (estándar común). Úsala antes de escribir o cambiar una spec, una prueba o un comportamiento observable.
+- [10-plataforma](agents/specs/foundation/10-plataforma.md) — Qué es CoContable, cómo arranca la página, las tareas de Deno, el build a dist/cdn/ y los pines del kit.
+- [20-componentes-y-vistas](agents/specs/foundation/20-componentes-y-vistas.md) — Cómo se define un componente coco-*, cómo se registra y cómo se define una vista con el catálogo del kit.
+- [70-pruebas-gate-y-sync](agents/specs/foundation/70-pruebas-gate-y-sync.md) — El sistema común de pruebas del kit, la batería test:all y el sync al entregable.
+- [README](agents/specs/foundation/README.md) — Índice de las specs fundación normativas de CoContable: el tema de cada archivo y su prioridad de redacción.
+- [_BRIEF](agents/specs/foundation/_BRIEF.md) — Brief de redacción de las specs fundación: formato, prioridad (WHAT > HOW WEAK > HOW STRONG) e IDs de requisito.
+- [README](agents/specs/iswc/README.md) — Skills operativas del kit iswc-base para esta app (componente, demo, vista, pin) y la copia de la skill general con el catálogo del kit.
+- [actualizar-pin](agents/specs/iswc/actualizar-pin.md) — Subir el kit iswc-base a otro SHA en una app ISWC (pin congelado + vendor + gate). Úsala para alinear la app con la última versión del kit, periódicamente.
+- [demo-componente](agents/specs/iswc/demo-componente.md) — Escribir el playground .json (iswc-preview/v1) y registrar un componente en la galería de la app. Úsala al crear un componente o al cambiar su API pública.
+- [PROMPT](agents/specs/iswc/kit/PROMPT.md) — Prompt de sistema para los agentes que trabajan con ISWC: las reglas del stack.
+- [SKILL](agents/specs/iswc/kit/SKILL.md) — Obliga a reusar el kit iswc-* (Jeff-Aporta/is-webcomponents) al fundar o extender apps de web components sin framework. Usar cuando hay CDN loader.min.mjs / is-base / palettes, tags iswc-button iswc-dialog iswc-data-grid iswc-chart iswc-icon, APIs IswcUi / md-hydrate / response-cache, apps tipo frontend-webcomponents / tk-*, migraciones desde React/MUI/Svelte, o cuando se pueda reinventar UI del catálogo.
+- [catalog](agents/specs/iswc/kit/catalog.md) — Índice de TODOS los componentes iswc-* del kit: qué existe antes de crear uno nuevo.
+- [reference](agents/specs/iswc/kit/reference.md) — Mapa intención → componente del kit: qué tag usar para cada necesidad.
+- [build](agents/specs/iswc/kit/tools/build.md) — Cómo se funda una app ISWC nueva o se extiende una existente: el comando `/iswc-base:build`.
+- [local](agents/specs/iswc/kit/tools/local.md) — Cómo se traen copias locales del kit (JS + CSS) para iterar sin publicar el kit.
+- [migrate](agents/specs/iswc/kit/tools/migrate.md) — Cómo se migra un frontend con framework (React, MUI, Svelte…) a vanilla + iswc-*.
+- [runtime](agents/specs/iswc/kit/tools/runtime.md) — Herramientas del kit que no son tags iswc-*: APIs, esquemas y pruebas.
+- [nueva-vista](agents/specs/iswc/nueva-vista.md) — Crear una vista view/<v>/ en una app ISWC (shell, página aislada, demo, utils y registro). Úsala cuando nace un dominio nuevo de la app.
+- [nuevo-componente](agents/specs/iswc/nuevo-componente.md) — Crear un componente coco-* en una app iswc. Úsala cada vez que nace una pieza visible nueva o se migra una existente al estándar.
+
+## Skills
+
+- [SKILL](agents/skills/front-cocontable/SKILL.md) — Recetas para trabajar en front-cocontable (interfaz de CoContable sobre iswc-base): agregar un catálogo o un campo, una pantalla al menú, una vista nueva, un informe, o conectar una acción con el API. Usar al tocar este repo.
+
+## Subproyectos
+
+- [coco-acceso](src/js/components/coco/coco-acceso.md) — Diálogo para iniciar sesión o crear la cuenta contra el API de CoContable.
+- [coco-app](src/js/components/coco/coco-app.md) — Shell de CoContable sin barra superior: panel izquierdo con marca, módulos y usuario, y un área de trabajo divisible en dos vistas.
+- [coco-catalogo](src/js/components/coco/coco-catalogo.md) — Pantalla de cualquier catálogo: barra con búsqueda, exportar y crear, tabla y ficha por pestañas.
+- [coco-ficha](src/js/components/coco/coco-ficha.md) — Formulario declarativo en un drawer con pestañas (derecha en tablet y escritorio, abajo en el celular); devuelve los valores al guardar.
+- [coco-tabla](src/js/components/coco/coco-tabla.md) — Tabla de datos sobre la grilla del kit, con columnas declarativas y aviso de la fila elegida.
+- [README](src/kit-local/README.md) — Copias de trabajo de los componentes del kit que hay que ajustar, para iterar sin publicar el kit en cada cambio.
+- [coco-ajustes](view/ajustes/components/coco-ajustes.md) — Configuración de la cuenta: empresas y equipo, agentes de IA con su bitácora, y apariencia (tema y paleta).
+- [coco-caja](view/cartera/components/coco-caja.md) — Cierre de caja del día: lo esperado por el sistema contra lo contado, la diferencia y los cierres anteriores.
+- [coco-cartera](view/cartera/components/coco-cartera.md) — Cartera por cobrar o por pagar: búsqueda por nombre, totales (total, abonado, saldo, en mora), documentos pendientes, historial de abonos y registro de un abono.
+- [coco-comprobantes](view/contabilidad/components/coco-comprobantes.md) — Comprobantes contables: lista con filtros y editor de renglones con totales y diferencia; pendiente, finalizar, anular y eliminar.
+- [coco-informes](view/informes/components/coco-informes.md) — Todos los informes en una pantalla: índice por grupo, parámetros, totales, tabla y exportación a Excel.
+- [coco-inicio](view/inicio/components/coco-inicio.md) — Tablero de inicio: tarjetas por módulo con la cifra del mes, gráfica de los últimos meses y últimos documentos.
+- [coco-documentos](view/ventas/components/coco-documentos.md) — Lista de documentos por clase con su estado, y el detalle con imprimir, finalizar, anular y nota crédito.
+- [coco-factura](view/ventas/components/coco-factura.md) — Digitación de un documento con renglones: factura de venta, tirilla POS, cotización, remisión o factura de compra.
+
+## Documentación
+
+- [CLAUDE](CLAUDE.md) — Contrato completo en `AGENTS.md`. Recetas en `agents/skills/front-cocontable/SKILL.md`.
+- [README](README.md) — Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera para Colombia.
+
+## Excepciones
+
+- `scripts/` no se mueve: scripts/ es el pipeline del producto (build, gate, gen, vendor, perf, kit-local): sus rutas son contrato con las tareas de deno.json y con el despliegue
+
+<!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
+
 ## Antes de tocar código
 
 1. Este archivo completo.
-2. [`skills/front-cocontable/SKILL.md`](skills/front-cocontable/SKILL.md): recetas (catálogo, módulo del menú, vista, campo).
-3. [`specs/iswc/kit/catalog.md`](specs/iswc/kit/catalog.md): componentes del kit (no reinventes ninguno).
-4. La skill de la tarea en [`specs/iswc/`](specs/iswc/README.md) (componente, demo, vista, pin).
+2. [`agents/skills/front-cocontable/SKILL.md`](agents/skills/front-cocontable/SKILL.md): recetas (catálogo, módulo del menú, vista, campo).
+3. [`agents/specs/iswc/kit/catalog.md`](agents/specs/iswc/kit/catalog.md): componentes del kit (no reinventes ninguno).
+4. La skill de la tarea en [`agents/specs/iswc/`](agents/specs/iswc/README.md) (componente, demo, vista, pin).
 
 ## Mapa
 

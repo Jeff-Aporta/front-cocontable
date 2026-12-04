@@ -1,6 +1,11 @@
+---
+title: "agents/specs/W2H.md"
+description: "Pasos para mantener las specs fundación al día en cada cambio (What → How) antes de cerrar el trabajo."
+---
+
 # W2H — mantener las specs fundación al día (What → How)
 
-> Pasos que sigue el agente que cambia CoContable para dejar `specs/foundation/` al día, con foco en
+> Pasos que sigue el agente que cambia CoContable para dejar `agents/specs/foundation/` al día, con foco en
 > el WHAT. Las specs son la fundación desde la que se reconstruye la app ([`FOUNDATION.md`](FOUNDATION.md)).
 
 ## 1. Cuándo actualizar

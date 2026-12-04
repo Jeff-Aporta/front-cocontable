@@ -1,0 +1,4 @@
+{
+  "excepciones": ["scripts"],
+  "nota": "scripts/ es el pipeline del producto (build, gate, gen, vendor, perf, kit-local): sus rutas son contrato con las tareas de deno.json y con el despliegue"
+}

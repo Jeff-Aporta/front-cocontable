@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * ui.ts — utilidades de presentación sin estructura propia: formato de valores de celda, fecha contable de hoy, lectura
  * de valores de los controles del kit y caché corta de las listas que alimentan los selectores.

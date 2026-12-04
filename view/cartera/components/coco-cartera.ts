@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * <coco-cartera> — cartera por cobrar (CxC) o por pagar (CxP): búsqueda por nombre o razón social, totales (Total,
  * Abonado, Saldo, En mora), documentos pendientes con su edad, historial de abonos y el abono a un documento

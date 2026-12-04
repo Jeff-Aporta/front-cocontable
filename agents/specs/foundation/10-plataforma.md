@@ -1,3 +1,8 @@
+---
+title: "agents/specs/foundation/10-plataforma.md"
+description: "Qué es CoContable, cómo arranca la página, las tareas de Deno, el build a dist/cdn/ y los pines del kit."
+---
+
 # 10 — Plataforma, build y pines
 
 > Alcance: qué es CoContable, cómo arranca la página, las tareas de Deno, el build a `dist/cdn/` y los

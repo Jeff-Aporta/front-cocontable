@@ -1,3 +1,8 @@
+---
+title: "agents/specs/foundation/70-pruebas-gate-y-sync.md"
+description: "El sistema común de pruebas del kit, la batería test:all y el sync al entregable."
+---
+
 # 70 — Pruebas, gate y sync
 
 > Alcance: el sistema común de pruebas del kit, la batería `test:all` y el sync al entregable.

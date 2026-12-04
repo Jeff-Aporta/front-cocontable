@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/iswc/nuevo-componente.md
+// @contexto AGENTS.md · agents/specs/iswc/nuevo-componente.md
 /**
  * <coco-ficha> — formulario declarativo en un diálogo, con pestañas. Pinta los campos que recibe (texto, número, dinero,
  * fecha, correo, sí/no, opción, área) con los controles del kit y devuelve los valores al guardar. No llama al API:

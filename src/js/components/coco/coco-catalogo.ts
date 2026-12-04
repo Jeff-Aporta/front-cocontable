@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/iswc/nuevo-componente.md
+// @contexto AGENTS.md · agents/specs/iswc/nuevo-componente.md
 /**
  * <coco-catalogo> — pantalla de cualquier catálogo (clientes, productos, cuentas, impuestos…): barra con título,
  * búsqueda, exportar y «Crear»; tabla; y la ficha por pestañas para crear, editar o eliminar. La definición sale de

@@ -1,12 +1,7 @@
 <!-- Copia de skills/iswc-base/SKILL.md del kit Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf. No editar: se refresca con `deno task vendor:iswc`. -->
 ---
 name: iswc-base
-description: >-
-  Obliga a reusar el kit iswc-* (Jeff-Aporta/is-webcomponents) al fundar o extender
-  apps de web components sin framework. Usar cuando hay CDN loader.min.mjs / is-base /
-  palettes, tags iswc-button iswc-dialog iswc-data-grid iswc-chart iswc-icon, APIs
-  IswcUi / md-hydrate / response-cache, apps tipo frontend-webcomponents / tk-*,
-  migraciones desde React/MUI/Svelte, o cuando se pueda reinventar UI del catálogo.
+description: "Obliga a reusar el kit iswc-* (Jeff-Aporta/is-webcomponents) al fundar o extender apps de web components sin framework. Usar cuando hay CDN loader.min.mjs / is-base / palettes, tags iswc-button iswc-dialog iswc-data-grid iswc-chart iswc-icon, APIs IswcUi / md-hydrate / response-cache, apps tipo frontend-webcomponents / tk-*, migraciones desde React/MUI/Svelte, o cuando se pueda reinventar UI del catálogo."
 ---
 <!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/SKILL.md -->
 
@@ -50,7 +45,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 ```
 
 Deja el esqueleto completo con un hola mundo, el pin fijo, las specs y skills sembradas
-(`specs/iswc/`) y los casos base de prueba.
+(`agents/specs/iswc/`) y los casos base de prueba.
 
 ## Cómo documentar un componente
 

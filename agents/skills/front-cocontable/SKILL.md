@@ -1,13 +1,11 @@
 ---
 name: front-cocontable
-description: >-
-  Recetas para trabajar en front-cocontable (interfaz de CoContable sobre iswc-base): agregar un catálogo o un campo,
-  una pantalla al menú, una vista nueva, un informe, o conectar una acción con el API. Usar al tocar este repo.
+description: "Recetas para trabajar en front-cocontable (interfaz de CoContable sobre iswc-base): agregar un catálogo o un campo, una pantalla al menú, una vista nueva, un informe, o conectar una acción con el API. Usar al tocar este repo."
 ---
 
 # front-cocontable — recetas
 
-Lee antes [`AGENTS.md`](../../AGENTS.md). Componentes del kit: skill `iswc-base`. Estándar de apps: skill `iswc-foundation`.
+Lee antes [`AGENTS.md`](../../../AGENTS.md). Componentes del kit: skill `iswc-base`. Estándar de apps: skill `iswc-foundation`.
 
 ## Agregar un campo a un catálogo (por ejemplo a terceros)
 

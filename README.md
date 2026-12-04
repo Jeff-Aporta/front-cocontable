@@ -1,6 +1,7 @@
 # front-cocontable
 
-Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera para Colombia. Web components vanilla sobre [iswc-base](https://github.com/Jeff-Aporta/is-webcomponents), sin framework. El API es `api-cocontable` (Cloudflare Workers con los datos en SQLite propio).
+Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera para Colombia.
+Web components vanilla sobre [iswc-base](https://github.com/Jeff-Aporta/is-webcomponents), sin framework. El API es `api-cocontable` (Cloudflare Workers con los datos en SQLite propio).
 
 **En vivo:** <https://jeff-aporta.github.io/front-cocontable/> — sin cuenta se recorre la empresa de muestra «Cocos del Caribe» en solo lectura.
 

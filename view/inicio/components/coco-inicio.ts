@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * <coco-inicio> — tablero de inicio: una tarjeta por módulo (ventas, inventario, clientes, proveedores, vendedores,
  * empleados, compras, gastos, cartera por cobrar y por pagar, cotizaciones, notas crédito, ingresos y egresos) con la

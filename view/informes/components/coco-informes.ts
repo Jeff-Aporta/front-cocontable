@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * <coco-informes> — todos los informes en una pantalla: lista por grupo (Contables, Terceros, Ventas, Compras, Cartera,
  * Inventario, Cierre de caja) a la izquierda; a la derecha los parámetros del informe elegido, sus totales, la tabla y

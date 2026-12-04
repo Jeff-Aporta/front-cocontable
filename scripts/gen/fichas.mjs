@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/iswc/nuevo-componente.md
+// @contexto AGENTS.md · agents/specs/iswc/nuevo-componente.md
 /**
  * fichas.mjs — genera, a partir de `scripts/gen/fichas.json`, la ficha `.md` (front matter + 6 secciones) y el preview
  * `.json` (`iswc-preview/v1`, con un control por prop) de cada componente `coco-*`, y reescribe la galería

@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * tirilla.ts — imprime un documento como tirilla de 80 mm (POS) usando el diálogo de impresión del navegador.
  * Es un documento de impresión aparte (en un iframe oculto), no interfaz de la app: por eso arma su propio HTML,

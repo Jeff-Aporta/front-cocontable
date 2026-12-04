@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * <coco-comprobantes> — comprobantes contables (los asientos). Lista con filtros por tipo y estado; y el editor:
  * tipo de comprobante, fecha, tercero, centro de costo, y los renglones (cuenta, tercero, detalle, débito, crédito) con

@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * <coco-documentos> — lista de documentos de una o varias clases (facturas, tirillas, cotizaciones, remisiones, notas
  * crédito, compras, recibos, egresos, ajustes de inventario) con su estado, y el detalle de cada uno con sus acciones:

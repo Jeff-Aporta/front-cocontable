@@ -1,4 +1,9 @@
-# specs/foundation — specs fundación de CoContable (normativas)
+---
+title: "agents/specs/foundation/ — specs fundación"
+description: "Índice de las specs fundación normativas de CoContable: el tema de cada archivo y su prioridad de redacción."
+---
+
+# agents/specs/foundation/ — specs fundación de CoContable (normativas)
 
 Desde estas specs se reconstruye la app ([`../FOUNDATION.md`](../FOUNDATION.md)); se mantienen con
 [`../W2H.md`](../W2H.md). Prioridad: WHAT > HOW WEAK > HOW STRONG. Reglas de redacción:

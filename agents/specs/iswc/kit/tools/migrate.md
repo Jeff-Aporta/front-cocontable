@@ -1,4 +1,9 @@
 <!-- Copia de skills/iswc-base/tools/migrate.md del kit Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf. No editar: se refresca con `deno task vendor:iswc`. -->
+---
+title: "`/iswc-base:migrate`"
+description: "Cómo se migra un frontend con framework (React, MUI, Svelte…) a vanilla + iswc-*."
+---
+
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/tools/migrate.md -->
 # `/iswc-base:migrate`
 

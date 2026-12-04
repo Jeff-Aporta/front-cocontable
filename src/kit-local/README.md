@@ -1,3 +1,8 @@
+---
+title: "src/kit-local/README.md"
+description: "Copias de trabajo de los componentes del kit que hay que ajustar, para iterar sin publicar el kit en cada cambio."
+---
+
 # kit-local — copias de trabajo de componentes del kit
 
 Esta carpeta trae **solo** los componentes del [iswc-base](https://github.com/Jeff-Aporta/is-webcomponents) que hay que

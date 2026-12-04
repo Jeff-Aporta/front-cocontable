@@ -82,8 +82,34 @@ for (const [rel, kit] of ARCHIVOS) {
   mkdirSync(dirname(destino), { recursive: true });
   writeFileSync(destino, `${JSON.stringify(deps)}\n`);
 }
-// Skill general del kit (índice de todos los componentes) en specs/iswc/kit/, fijada al pin.
+// Skill general del kit (índice de todos los componentes) en agents/specs/iswc/kit/, fijada al pin.
 const SKILL_KIT = ['SKILL.md', 'catalog.md', 'reference.md', 'PROMPT.md', 'tools/build.md', 'tools/local.md', 'tools/migrate.md', 'tools/runtime.md'];
+/**
+ * Normaliza el frontmatter de la copia: `description: >-` (bloque plegado) pasa a una línea entre comillas.
+ * El índice maestro (AGENTS.md) lee la description en una línea: plegada salía como «— >-».
+ */
+const normalizar = (md) => md.replace(/^description:[ \t]*>-[ \t]*\r?\n((?:[ \t]+[^\n]*\r?\n)+)/m, (_m, bloque) => {
+  const linea = bloque.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join(' ').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return `description: "${linea}"\n`;
+});
+/** Una línea de para qué sirve cada copia: la usa el índice maestro (AGENTS.md). */
+const DESCRIPCION = {
+  'SKILL.md': 'La skill general del kit iswc-base: cómo se construye una app con web components y qué reglas son obligatorias.',
+  'catalog.md': 'Índice de TODOS los componentes iswc-* del kit: qué existe antes de crear uno nuevo.',
+  'reference.md': 'Mapa intención → componente del kit: qué tag usar para cada necesidad.',
+  'PROMPT.md': 'Prompt de sistema para los agentes que trabajan con ISWC: las reglas del stack.',
+  'tools/build.md': 'Cómo se funda una app ISWC nueva o se extiende una existente: el comando `/iswc-base:build`.',
+  'tools/local.md': 'Cómo se traen copias locales del kit (JS + CSS) para iterar sin publicar el kit.',
+  'tools/migrate.md': 'Cómo se migra un frontend con framework (React, MUI, Svelte…) a vanilla + iswc-*.',
+  'tools/runtime.md': 'Herramientas del kit que no son tags iswc-*: APIs, esquemas y pruebas.',
+};
+/** Si la copia no trae frontmatter, se le pone: `title` (su H1) y `description` (una línea). */
+const conFrontmatter = (md, rel) => {
+  const desc = DESCRIPCION[rel];
+  if (!desc || /^(?:<!--[^\n]*-->\s*)*---\r?\n/.test(md)) return md;
+  const titulo = md.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? rel;
+  return `---\ntitle: ${JSON.stringify(titulo)}\ndescription: ${JSON.stringify(desc)}\n---\n\n${md}`;
+};
 const fijar = (md) => md
   .replaceAll('Jeff-Aporta/is-webcomponents', REPO)
   .replace(new RegExp(`(github\.com/${REPO}/(?:blob|tree))/main/`, 'g'), `$1/${pin}/`)
@@ -94,9 +120,9 @@ for (const rel of SKILL_KIT) {
   const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${pin}/skills/iswc-base/${rel}`);
   if (!r.ok) { console.warn(`[vendor:iswc] sin skills/iswc-base/${rel} en ${pin.slice(0, 12)} (${r.status})`); continue; }
   texto = await r.text();
-  const destino = join(ROOT, 'specs', 'iswc', 'kit', rel);
+  const destino = join(ROOT, 'agents', 'specs', 'iswc', 'kit', rel);
   mkdirSync(dirname(destino), { recursive: true });
-  writeFileSync(destino, `<!-- Copia de skills/iswc-base/${rel} del kit ${REPO}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->\n${fijar(texto)}`);
+  writeFileSync(destino, `<!-- Copia de skills/iswc-base/${rel} del kit ${REPO}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->\n${normalizar(conFrontmatter(fijar(texto), rel))}`);
 }
 
 console.log(`[vendor:iswc] ${ARCHIVOS.length} archivos + deps.json <- is-webcomponents@${pin.slice(0, 12)}`);

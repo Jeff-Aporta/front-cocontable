@@ -1,4 +1,9 @@
-# specs/ — CoContable
+---
+title: "agents/specs/ — CoContable"
+description: "Índice de las specs de CoContable: la fundación normativa, el W2H, el estándar de redacción y las skills del kit."
+---
+
+# agents/specs/ — CoContable
 
 **Normativo**: [`FOUNDATION.md`](FOUNDATION.md), [`W2H.md`](W2H.md) y [`foundation/`](foundation/README.md).
 Si algo en otra parte contradice a `foundation/`, gana `foundation/`.

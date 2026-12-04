@@ -1,4 +1,9 @@
 <!-- Copia de skills/iswc-base/reference.md del kit Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf. No editar: se refresca con `deno task vendor:iswc`. -->
+---
+title: "Intención → componente is-*"
+description: "Mapa intención → componente del kit: qué tag usar para cada necesidad."
+---
+
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/reference.md -->
 # Intención → componente is-*
 

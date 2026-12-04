@@ -1,6 +1,7 @@
 # CLAUDE.md — front-cocontable
 
-Contrato completo en [`AGENTS.md`](AGENTS.md). Recetas en [`skills/front-cocontable/SKILL.md`](skills/front-cocontable/SKILL.md). Estándar: skill `iswc-foundation`.
+Contrato completo en [`AGENTS.md`](AGENTS.md). Recetas en [`agents/skills/front-cocontable/SKILL.md`](agents/skills/front-cocontable/SKILL.md).
+Estándar: skill `iswc-foundation`.
 
 - Sin barra superior: todo en el panel izquierdo de `<coco-app>`. Paleta Delfín y tema claro por defecto.
 - Pantalla nueva = una línea en `src/js/core/menu.ts`; catálogo o campo nuevo = `src/js/core/catalogos.ts`.

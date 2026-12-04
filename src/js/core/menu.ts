@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * menu.ts — el menú lateral: cada entrada abre una vista (su tag) con sus props. Mismo orden de módulos que un software
  * contable colombiano de referencia. Agregar una pantalla = una línea aquí (y su componente registrado en `kit-tags.ts`).

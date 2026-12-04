@@ -1,4 +1,9 @@
 <!-- Copia de skills/iswc-base/catalog.md del kit Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf. No editar: se refresca con `deno task vendor:iswc`. -->
+---
+title: "Catálogo iswc-* (inventario completo)"
+description: "Índice de TODOS los componentes iswc-* del kit: qué existe antes de crear uno nuevo."
+---
+
 # Catálogo iswc-* (inventario completo)
 
 Fuente viva: regenerar con `node scripts/sync-skill-catalog.mjs`.

@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/10-plataforma.md
+// @contexto AGENTS.md · agents/specs/foundation/10-plataforma.md
 /**
  * api.ts — cliente del API de CoContable y estado de la sesión (sin DOM de componentes).
  *

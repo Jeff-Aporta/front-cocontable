@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · specs/foundation/20-componentes-y-vistas.md
+// @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * arte.ts — ilustraciones caribeñas de la app (assets/arte/*.svg) como variables CSS `--coco-arte-<nombre>`.
  *
