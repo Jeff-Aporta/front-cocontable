@@ -38,6 +38,12 @@ const opts = {
   html: [
     { archivo: 'index.html', kit: [...SHELL_CRITICO], app: tagsArranque() },
     { archivo: 'view/demo/index.html', kit: [...SHELL_CRITICO], app: ['view/demo/components/coco-galeria.ts'] },
+    // Las vistas sueltas (QA aislado): cada `view/<vista>/index.html` carga el LOTE del kit y el bundle de la app.
+    ...Object.entries(VIEW_TAGS).map(([vista, tags]) => ({
+      archivo: `view/${vista}/index.html`,
+      kit: [...SHELL_CRITICO],
+      app: [...tags],
+    })),
   ],
   // Lote del kit (lo arma el kit desde el pin publicado): sustituye las ~40 precargas por tag del HTML.
   lote: { tags: [...LOTE_TAGS], archivo: 'kit-lote.min.mjs' },

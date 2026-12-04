@@ -10,4 +10,5 @@ deno install && deno task build && deno task serve   # http://127.0.0.1:8422/
 ```
 
 - Trabajar en el repo (personas y agentes): [AGENTS.md](AGENTS.md)
+- Documentación del repo: [`docs/`](docs/README.md) (índice) · visor: [`docs/index.html`](docs/index.html)
 - Galería de componentes: [`view/demo/`](view/demo/)
