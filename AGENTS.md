@@ -164,3 +164,13 @@ vive en `dsh-homogenize/agents/specs/estandar-homogenizacion.md` y se comprueba 
 Lo que falta frente al estándar iswc-foundation está en `D:/VPS/projs/cocontable/HANDOFF.md`
 (bloque «Estado del front»): specs WHAT propias y pruebas e2e. Las vistas ya tienen su
 `index.html` y su `README.md` (página aislada de QA); falta el `demo/` por vista.
+
+
+## Resumen de entrada (fusionado de CLAUDE.md)
+
+Estándar: skill `iswc-foundation`.
+- Sin barra superior: todo en el panel izquierdo de `<coco-app>`. Paleta Delfín y tema claro por defecto.
+- Pantalla nueva = una línea en `src/js/core/menu.ts`; catálogo o campo nuevo = `src/js/core/catalogos.ts`.
+- Componente = 4 archivos + `kit-tags.ts` + `all.ts` + `scripts/gen/fichas.json` (`deno task fichas`).
+- Las vistas usan `api` de `core/api.ts`; los valores definitivos los calcula el API.
+- Hecho = build, check y gate en verde, y probado en el navegador. Push a `main` publica.
