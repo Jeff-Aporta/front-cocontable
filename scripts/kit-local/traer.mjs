@@ -1,15 +1,15 @@
 // @contexto src/kit-local/README.md
-// traer.mjs — copia un componente del kit (fuente en D:/VPS/transversales/iswc-base/src) a src/kit-local/ con TODO su
+// traer.mjs — copia un componente del kit (fuente en D:/VPS/transversales/iswc-full/base/is-webcomponents/src) a src/kit-local/ con TODO su
 // cierre de imports relativos, y reescribe los alias `@jeff-aporta/iswc-base/...`:
 //   · módulos internos del mismo componente (utils, schemas) → copia local (relativa)
 //   · componentes y core publicados en el pin → `@jeff-aporta/iswc-base/<carpeta>/<x>.min.mjs` (CDN del pin)
-// Uso: node scripts/kit-local/traer.mjs components/data/ag-grid.ts [--kit=D:/VPS/transversales/iswc-base]
+// Uso: node scripts/kit-local/traer.mjs components/data/ag-grid.ts [--kit=D:/VPS/transversales/iswc-full/base/is-webcomponents]
 // Al terminar el ajuste, se lleva de vuelta con scripts/kit-local/devolver.mjs y se borra la copia.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
-const kit = (args.find((a) => a.startsWith('--kit='))?.slice(6) ?? 'D:/VPS/transversales/iswc-base').replace(/\\/g, '/');
+const kit = (args.find((a) => a.startsWith('--kit='))?.slice(6) ?? 'D:/VPS/transversales/iswc-full/base/is-webcomponents').replace(/\\/g, '/');
 const SRC = path.join(kit, 'src');
 const RAIZ = path.resolve(import.meta.dirname, '..', '..');
 const DEST = path.join(RAIZ, 'src', 'kit-local');

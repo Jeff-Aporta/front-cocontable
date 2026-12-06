@@ -17,7 +17,7 @@ import { join, resolve } from 'node:path';
 import { KIT_TAGS, APP_TAGS, VIEW_TAGS } from '../../src/js/kit-tags.ts';
 
 /** Kit del transversales: solo para el navegador (Edge headless). */
-const KIT = (Deno.env.get('ISWC_KIT') ?? 'D:/VPS/transversales/iswc-base').replace(/\\/g, '/');
+const KIT = (Deno.env.get('ISWC_KIT') ?? 'D:/VPS/transversales/iswc-full/base/is-webcomponents').replace(/\\/g, '/');
 const { lanzarChromium, cerrarChromium, rutaEdge } = await import(
   `file:///${KIT}/tests/_shared/navegador.ts` as unknown as {
     lanzarChromium: (o?: Record<string, unknown>) => Promise<any>;

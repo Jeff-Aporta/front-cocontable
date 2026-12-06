@@ -11,7 +11,7 @@ ajustar, para iterar en CoContable sin publicar el kit en cada cambio (la misma 
 ## Metodología
 
 1. Se trae el componente con su cierre de imports: `node scripts/kit-local/traer.mjs components/data/ag-grid.ts`
-   (copia desde `D:/VPS/transversales/iswc-base/src`; los imports del kit publicados quedan apuntando al CDN del pin).
+   (copia desde `D:/VPS/transversales/iswc-full/base/is-webcomponents/src`; los imports del kit publicados quedan apuntando al CDN del pin).
 2. Se registra en `OVERRIDES_KIT` (`src/js/kit-tags.ts`): el registrador carga la copia local por tag y la del CDN
    nunca se ejecuta. `src/utils/build.ts` compila `src/kit-local` como entradas.
 3. Se ajusta aquí con el ciclo corto de la app (build + gate + capturas en móvil, tablet y escritorio).
