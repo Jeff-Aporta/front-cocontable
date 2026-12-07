@@ -12,7 +12,8 @@ export const PerfilSchema = z.object({ autenticado: z.boolean().default(false), 
 export type Perfil = z.infer<typeof PerfilSchema>;
 
 /** Fila genérica de una tabla del API. */
-export type Fila = Record<string, unknown>;
+export const FilaSchema = z.record(z.string(), z.unknown());
+export type Fila = z.infer<typeof FilaSchema>;
 
 /** Opción de un campo de selección. */
 export const OpcionSchema = z.object({ valor: z.string(), texto: z.string() });

@@ -95,13 +95,16 @@ assets/brand/               el coco: isotipo.svg, logo-horizontal.svg
 assets/dl.js                íconos (los literales se barren solos; los que pinta el kit van en `extra`)
 src/js/app/                  bundle de la app (un módulo con todos los componentes y vistas): la entrada del build
 src/js/core/
-  api.ts                    cliente del API, sesión, empresa activa (cabecera X-Empresa), preferencias
+  api.ts                    sesión, empresa activa (cabecera X-Empresa), preferencias y las llamadas: las ENTIDADES
+                            por los módulos que sirve el API y las rutas propias del API por fetch
+  controladores.ts          los controllers que sirve el API (GET public-controllers): manifiesto, núcleo y módulos
   menu.ts                   módulos del panel izquierdo: id → tag + props   ← una pantalla nueva = una línea
   catalogos.ts              catálogos declarativos (columnas + campos por pestaña)  ← un catálogo o campo nuevo va aquí
   apariencia.ts             tema y paleta (Delfín claro por defecto)
   ui.ts · tirilla.ts        formato, caché de listas, CSV, impresión de la tirilla
 src/js/base/                componente.ts (molde + html), controles.ts (selector, campo), zod.ts, props-registro.ts
 src/js/consts/schemas/      api.schemas.ts (lo que llega del API y las definiciones) · componentes.schemas.ts (props)
+                            controladores.schemas.ts (el manifiesto de public-controllers)
 src/js/components/coco/     coco-app (shell) · coco-acceso · coco-tabla · coco-ficha · coco-catalogo
 view/<vista>/               una carpeta por vista: index.html (la vista sola) · README.md (alcance) · components/
 view/inicio/                inicio · ventas (factura, documentos) · cartera (cartera, caja) · informes · contabilidad · ajustes
@@ -135,6 +138,7 @@ deno task serve              # http://127.0.0.1:8422/   (usa el API local: `deno
 deno task check              # tipos
 deno task fichas             # .md, .json y galería de los componentes de scripts/gen/fichas.json
 deno task test:all           # gate
+deno task test:vendor        # detector: el front no vendoriza controllers de DER (tambien en el gate)
 ```
 
 ## Eventos de ventana

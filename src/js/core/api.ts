@@ -1,14 +1,19 @@
 // @contexto AGENTS.md · agents/specs/foundation/10-plataforma.md
 /**
- * api.ts — cliente del API de CoContable y estado de la sesión (sin DOM de componentes).
+ * api.ts — el acceso al API de CoContable: la sesión (token y empresa activa) y las llamadas.
  *
- * - Base del API: `<meta name="cocontable-api">`; en `localhost`/`127.0.0.1` usa el API local (`deno task dev` del API).
+ * - Las ENTIDADES del contrato (terceros, cuentas, productos…) van por los MÓDULOS que sirve `GET public-controllers`
+ *   (`core/controladores.ts`): el front no vendoriza DER ni escribe un cliente de entidades.
+ * - Las RUTAS PROPIAS del API (perfil, tablero, informes, documentos, caja, cartera, agentes) van por `pedir`: no son
+ *   entidades del contrato, son las operaciones de la app.
  * - Sesión: token Bearer y empresa activa en `localStorage`. Sin sesión la empresa activa es `demo` (solo lectura).
  * - Cada cambio de sesión o de empresa emite `coco:sesion` en `window`: el shell y las vistas se repintan.
  * - Los datos externos se validan con Zod en `consts/schemas/api.schemas.ts`; aquí nunca se castea con `as` un cuerpo.
  */
 import { PerfilSchema } from '../consts/schemas/api.schemas.js';
-import type { Perfil } from '../consts/schemas/api.schemas.js';
+import type { Perfil, Fila } from '../consts/schemas/api.schemas.js';
+import { cargarControllers, controlador, fijarToken } from './controladores.js';
+import type { Controlador, EstadoControllers, RutaEntidad } from './controladores.js';
 
 const LLAVE_TOKEN = 'coco:token';
 const LLAVE_EMPRESA = 'coco:empresa';
@@ -72,6 +77,27 @@ function avisarCambio(): void {
   window.dispatchEvent(new CustomEvent('coco:sesion'));
 }
 
+/** Los controllers del API (el manifiesto y los módulos que sirve `GET public-controllers`), o `null` si no cargan. */
+async function estadoApi(): Promise<EstadoControllers | null> {
+  try {
+    return await cargarControllers(baseApi(), () => sesion.token, () => sesion.empresa);
+  } catch {
+    return null;
+  }
+}
+
+/** Si la ruta es de una entidad del contrato: su controller, la entidad y el valor de la clave (si lo lleva). */
+async function entidadDe(ruta: string): Promise<{ ctrl: Controlador; info: RutaEntidad; valor: string | null } | null> {
+  const estado = await estadoApi();
+  if (!estado) return null;
+  const [base, valor] = ruta.split('/');
+  const info = estado.rutas.get(base ?? '');
+  if (!info) return null;
+  const ctrl = controlador(estado.dominio, info.entidad);
+  if (!ctrl) return null;
+  return { ctrl, info, valor: valor === undefined ? null : decodeURIComponent(valor) };
+}
+
 /** Llama al API. Un cuerpo de error `{ error }` se lanza como `ErrorApi`. */
 export async function pedir(metodo: string, ruta: string, cuerpo?: unknown): Promise<unknown> {
   const headers: Record<string, string> = { 'x-empresa': sesion.empresa };
@@ -104,17 +130,43 @@ export async function pedir(metodo: string, ruta: string, cuerpo?: unknown): Pro
 }
 
 export const api = {
-  get: (ruta: string) => pedir('GET', ruta),
-  post: (ruta: string, cuerpo: unknown = {}) => pedir('POST', ruta, cuerpo),
-  put: (ruta: string, cuerpo: unknown = {}) => pedir('PUT', ruta, cuerpo),
-  del: (ruta: string) => pedir('DELETE', ruta),
+  async get(ruta: string): Promise<unknown> {
+    const ent = await entidadDe(ruta);
+    if (ent) {
+      if (ent.valor === null) return ent.ctrl.list();
+      return ent.ctrl.get({ [ent.info.pk]: ent.valor });
+    }
+    return pedir('GET', ruta);
+  },
+  async post(ruta: string, cuerpo: Fila = {}): Promise<unknown> {
+    const ent = await entidadDe(ruta);
+    if (ent) return ent.ctrl.post(cuerpo);
+    return pedir('POST', ruta, cuerpo);
+  },
+  async put(ruta: string, cuerpo: Fila = {}): Promise<unknown> {
+    const ent = await entidadDe(ruta);
+    if (ent) return ent.ctrl.put(ent.valor === null ? cuerpo : { ...cuerpo, [ent.info.pk]: ent.valor });
+    return pedir('PUT', ruta, cuerpo);
+  },
+  async del(ruta: string): Promise<unknown> {
+    const ent = await entidadDe(ruta);
+    if (ent) return ent.ctrl.delete(ent.valor === null ? {} : { [ent.info.pk]: ent.valor });
+    return pedir('DELETE', ruta);
+  },
   /** Lista (arreglo de filas) de una ruta; si la respuesta no es un arreglo, lista vacía. */
-  async lista(ruta: string): Promise<Record<string, unknown>[]> {
+  async lista(ruta: string): Promise<Fila[]> {
+    const ent = await entidadDe(ruta);
+    if (ent) return ent.ctrl.list();
     const r = await pedir('GET', ruta);
-    return Array.isArray(r) ? r.filter((f): f is Record<string, unknown> => !!f && typeof f === 'object') : [];
+    return Array.isArray(r) ? r.filter((f): f is Fila => !!f && typeof f === 'object') : [];
   },
   /** Objeto de una ruta (informes, tablero, documento). */
-  async objeto(metodo: string, ruta: string, cuerpo?: unknown): Promise<Record<string, unknown>> {
+  async objeto(metodo: string, ruta: string, cuerpo?: Fila): Promise<Fila> {
+    const ent = await entidadDe(ruta);
+    if (ent) {
+      const r = metodo === 'GET' ? (ent.valor === null ? await ent.ctrl.list() : await ent.ctrl.get({ [ent.info.pk]: ent.valor })) : await ent.ctrl.post(cuerpo ?? {});
+      return r && typeof r === 'object' && !Array.isArray(r) ? Object.fromEntries(Object.entries(r)) : {};
+    }
     const r = await pedir(metodo, ruta, cuerpo);
     return r && typeof r === 'object' && !Array.isArray(r) ? Object.fromEntries(Object.entries(r)) : {};
   },
@@ -139,8 +191,11 @@ function tokenDe(datos: unknown): string {
 
 /** Inicia sesión y deja activa la primera empresa propia. */
 export async function entrar(usuario: string, password: string): Promise<void> {
-  guardar(LLAVE_TOKEN, tokenDe(await pedir('POST', 'usuarios/login', { usuario, password })));
+  const estado = await estadoApi();
+  const token = estado?.identidad ? tokenDe(await estado.identidad.login({ usuario, password })) : tokenDe(await pedir('POST', 'usuarios/login', { usuario, password }));
+  guardar(LLAVE_TOKEN, token);
   guardar(LLAVE_EMPRESA, null);
+  fijarToken(token);
   await cargarPerfil();
   avisarCambio();
 }
@@ -161,8 +216,11 @@ function cerrarSesionLocal(): void {
 
 /** Cierra la sesión en el servidor (si responde) y vuelve a la demo. */
 export async function salir(): Promise<void> {
-  await pedir('DELETE', 'usuario/logout').catch(() => null);
+  const estado = await estadoApi();
+  if (estado?.identidad) await estado.identidad.logout().catch(() => undefined);
+  else await pedir('DELETE', 'usuario/logout').catch(() => null);
   cerrarSesionLocal();
+  fijarToken(null);
   await cargarPerfil().catch(() => null);
   avisarCambio();
 }

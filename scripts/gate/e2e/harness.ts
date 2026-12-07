@@ -22,6 +22,8 @@
  * crea; credenciales fuera del repo (falta = salto con motivo).
  */
 import { localBrowser, Stagehand } from '@browserbasehq/stagehand';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { type CredencialesMiniMax, crearGeneradorMiniMax } from './minimax.ts';
 
 /** Edge del sistema: Stagehand buscaría el Chrome del usuario si no se le da ruta (regla: siempre Edge). */
@@ -31,12 +33,31 @@ const RUTAS_EDGE = [
   '/usr/bin/microsoft-edge',
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
 ];
-const rutaEdge = (): string | undefined => RUTAS_EDGE.find((r) => { try { return Deno.statSync(r).isFile; } catch { return false; } });
+/** Chrome del sistema (VPS Linux): fallback de Edge; nunca se quita Edge. */
+const RUTAS_CHROME = [
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+];
+const esFichero = (r: string): boolean => { try { return Deno.statSync(r).isFile; } catch { return false; } };
+const rutaEdge = (): string | undefined => RUTAS_EDGE.find(esFichero);
+/** Ruta del navegador: variable de entorno primero, luego Edge, luego Chrome. */
+const rutaNavegador = (): string | undefined => {
+  const env = Deno.env.get('E2E_BROWSER_PATH') ?? Deno.env.get('CHROME_PATH');
+  if (env && esFichero(env)) return env;
+  return rutaEdge() ?? RUTAS_CHROME.find(esFichero);
+};
+
+/** Carpeta de tiras PNG del e2e (versionable): `tests/e2e/tiras`. */
+export const CARPETA_TIRAS = fileURLToPath(new URL('../../../tests/e2e/tiras/', import.meta.url));
 
 type Pagina = {
   goto(url: string, o?: { waitUntil?: string }): Promise<unknown>;
-  evaluate<T, A>(fn: (a: A) => T, arg: A): Promise<T>;
+  evaluate<T, A>(fn: (a: A) => T, arg?: A): Promise<T>;
   on(evento: string, fn: (m: { type(): string; text(): string }) => void): void;
+  screenshot(o: { path: string; fullPage?: boolean }): Promise<unknown>;
 };
 
 /**
@@ -45,7 +66,7 @@ type Pagina = {
  */
 export async function abrir(ruta = 'index.html', opciones: { llm?: CredencialesMiniMax } = {}) {
   const base = Deno.env.get('E2E_BASE_URL') ?? 'http://127.0.0.1:8851/';
-  const browser = await localBrowser.launch({ headless: Deno.env.get('E2E_HEADLESS') !== 'false', executablePath: rutaEdge() });
+  const browser = await localBrowser.launch({ headless: Deno.env.get('E2E_HEADLESS') !== 'false', executablePath: rutaNavegador() });
   // Stagehand 4.1 exige adjuntar el navegador antes de usar su contexto. Sin modelo por defecto: el gate
   // no usa act()/extract(); con `llm`, el modelo es MiniMax con la clave de dev-token.json.
   const stagehand = await Stagehand.create({
@@ -63,11 +84,23 @@ export async function abrir(ruta = 'index.html', opciones: { llm?: CredencialesM
     page,
     stagehand,
     errores: () => [...errores],
+    /** Tira PNG del estado actual de la página (toda la página). */
+    capturar: (nombre: string) => capturar(page, nombre),
     cerrar: async () => {
       await stagehand.close?.().catch(() => {});
       await browser.close().catch(() => {});
     },
   };
+}
+
+/** Guarda una tira PNG en `tests/e2e/tiras/<nombre>.png` y devuelve su ruta. */
+export async function capturar(page: Pagina, nombre: string): Promise<string> {
+  const limpio = nombre.replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '');
+  if (!limpio) throw new Error('harness: la tira necesita un nombre');
+  await Deno.mkdir(CARPETA_TIRAS, { recursive: true });
+  const archivo = join(CARPETA_TIRAS, `${limpio}.png`);
+  await page.screenshot({ path: archivo, fullPage: true });
+  return archivo;
 }
 
 /** Sondea `cond` en la página hasta que sea verdadera (timeout en ms). */
