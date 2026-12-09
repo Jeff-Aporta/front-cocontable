@@ -51,7 +51,12 @@ async function entidadesDe(contrato) {
   return out;
 }
 
-/** Lo que el detector encuentra en un front (vacío = limpio). */
+/**
+ * Lo que el detector encuentra en un front (vacío = limpio).
+ * @param {string} front la carpeta del front
+ * @param {string | null} contrato el manifiesto (ruta o URL); sin él no se evalúa `schemas-duplicados`
+ * @returns {Promise<Array<{ tipo: string, archivo: string, detalle: string }>>} los hallazgos
+ */
 export async function detectarVendor(front, contrato = null) {
   const entidades = contrato ? await entidadesDe(contrato) : new Set();
   const hallazgos = [];
