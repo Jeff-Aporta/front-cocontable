@@ -11,9 +11,18 @@ import * as sass from 'sass';
 const ROOT = join(import.meta.dirname, '..', '..');
 const STAGING = join(ROOT, '.tmp-scss');
 
+/** La copia de trabajo del kit (`src/vendor/iswc-base/kit-local/`): sus .scss SI se compilan (los del componente). */
+const COPIA_KIT = join(ROOT, 'src', 'vendor', 'iswc-base', 'kit-local');
+/** ¿Este camino es la copia del kit o su padre? (entonces no se salta la carpeta `vendor`). */
+const esCopiaKit = (p) => COPIA_KIT.startsWith(p);
+
 const listar = (dir) => !existsSync(dir) ? [] : readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const p = join(dir, e.name);
-  if (e.isDirectory()) return e.name.startsWith('.') || e.name === 'node_modules' || e.name === 'vendor' ? [] : listar(p);
+  if (e.isDirectory()) {
+    if (e.name.startsWith('.') || e.name === 'node_modules') return [];
+    if (e.name === 'vendor' && !esCopiaKit(p)) return [];
+    return listar(p);
+  }
   return e.name.endsWith('.scss') && !e.name.startsWith('_') ? [p] : [];
 });
 

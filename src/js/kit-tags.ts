@@ -104,7 +104,7 @@ export const PREFIJO = 'coco';
  * llega a ejecutarse. Cuando la corrección esté firme se sube al iswc-base, se borra la copia y esta entrada.
  */
 export const OVERRIDES_KIT: Record<string, string> = {
-  'iswc-ag-grid': 'kit-local/data/ag-grid.js',
+  'iswc-ag-grid': 'vendor/iswc-base/kit-local/data/ag-grid.js',
 };
 
 export const APP_TAGS = ['coco-app', 'coco-acceso', 'coco-tabla', 'coco-ficha', 'coco-catalogo'] as const;
