@@ -9,13 +9,13 @@ import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, avisar, html } from '../../../src/js/base/componente.js';
 import { campo, detalle, selector } from '../../../src/js/base/controles.js';
-import type { Fila, Opcion } from '../../../src/js/consts/schemas/api.schemas.js';
-import type { SinProps } from '../../../src/js/consts/schemas/componentes.schemas.js';
+import type { Fila, Opcion } from '../../../src/js/consts/api/schemas.js';
+import type { SinProps } from '../../../src/js/consts/componentes/schemas.js';
 import { api, sesion } from '../../../src/js/core/api.js';
+import type { Renglon } from '../schemas.js';
 import { dinero, hoy, listaCacheada, num, opcionesDe } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-tabla.js';
 
-type Renglon = { cuenta: string; tercero: string; detalle: string; debito: number; credito: number };
 const r2 = (n: number): number => Math.round((n + Number.EPSILON) * 100) / 100;
 
 class CocoComprobantes extends Componente<SinProps> {

@@ -8,7 +8,7 @@
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, html } from '../../base/componente.js';
-import type { CocoTablaProps } from '../../consts/schemas/componentes.schemas.js';
+import type { CocoTablaProps } from '../../consts/componentes/schemas.js';
 import { celda } from '../../core/ui.js';
 
 class CocoTabla extends Componente<CocoTablaProps> {

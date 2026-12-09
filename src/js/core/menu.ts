@@ -3,8 +3,8 @@
  * menu.ts — el menú lateral: cada entrada abre una vista (su tag) con sus props. Mismo orden de módulos que un software
  * contable colombiano de referencia. Agregar una pantalla = una línea aquí (y su componente registrado en `kit-tags.ts`).
  */
-import { ModuloSchema } from '../consts/schemas/api.schemas.js';
-import type { Modulo, ModuloEntrada } from '../consts/schemas/api.schemas.js';
+import { ModuloSchema } from '../consts/api/schemas.js';
+import type { Modulo, ModuloEntrada } from '../consts/api/schemas.js';
 
 const cat = (id: string, titulo: string, icono: string, grupo: string): ModuloEntrada => ({ id, titulo, icono, grupo, tag: 'coco-catalogo', props: { catalogo: id } });
 const doc = (id: string, titulo: string, icono: string, grupo: string, clases: string, nuevo: string): ModuloEntrada => ({ id, titulo, icono, grupo, tag: 'coco-documentos', props: { clases, nuevo } });

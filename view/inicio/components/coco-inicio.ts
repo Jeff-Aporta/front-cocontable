@@ -8,8 +8,8 @@
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, html } from '../../../src/js/base/componente.js';
-import type { Fila } from '../../../src/js/consts/schemas/api.schemas.js';
-import type { SinProps } from '../../../src/js/consts/schemas/componentes.schemas.js';
+import type { Fila } from '../../../src/js/consts/api/schemas.js';
+import type { SinProps } from '../../../src/js/consts/componentes/schemas.js';
 import { DEMO, api, sesion } from '../../../src/js/core/api.js';
 import { dinero, num } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-tabla.js';

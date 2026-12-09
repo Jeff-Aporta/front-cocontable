@@ -9,14 +9,14 @@ import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, html } from '../../../src/js/base/componente.js';
 import { campo, opciones, selector } from '../../../src/js/base/controles.js';
-import type { Columna, Fila, Opcion } from '../../../src/js/consts/schemas/api.schemas.js';
-import { ColumnaSchema } from '../../../src/js/consts/schemas/api.schemas.js';
-import type { SinProps } from '../../../src/js/consts/schemas/componentes.schemas.js';
+import type { Columna, Fila, Opcion } from '../../../src/js/consts/api/schemas.js';
+import { ColumnaSchema } from '../../../src/js/consts/api/schemas.js';
+import type { SinProps } from '../../../src/js/consts/componentes/schemas.js';
 import { api, sesion } from '../../../src/js/core/api.js';
+import type { DefinicionInforme, Parametro } from '../schemas.js';
 import { aCsv, descargar, dinero, hoy, inicioAnio, listaCacheada, opcionesDe } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-tabla.js';
 
-type Parametro = { nombre: string; etiqueta: string; tipo: 'fecha' | 'texto' | 'opcion'; defecto?: () => string; opciones?: Opcion[]; fuente?: [string, string, string] };
 
 const desde: Parametro = { nombre: 'desde', etiqueta: 'Desde', tipo: 'fecha', defecto: inicioAnio };
 const hasta: Parametro = { nombre: 'hasta', etiqueta: 'Hasta', tipo: 'fecha', defecto: hoy };
@@ -25,7 +25,7 @@ const tercero: Parametro = { nombre: 'tercero', etiqueta: 'Tercero', tipo: 'opci
 const AGRUPAR: [string, string][] = [['dia', 'Día'], ['mes', 'Mes'], ['producto', 'Producto'], ['tercero', 'Tercero'], ['vendedor', 'Vendedor'], ['forma_pago', 'Forma de pago']];
 
 /** Parámetros y columnas de cada informe (nombre = el de `GET informes/{nombre}`). */
-const PARAMETROS: Record<string, { parametros: Parametro[]; columnas: [string, string, string?][]; lista?: string; totales?: [string, string][] }> = {
+const PARAMETROS: Record<string, DefinicionInforme> = {
   'balance-prueba': { parametros: [desde, hasta, { nombre: 'nivel', etiqueta: 'Nivel', tipo: 'opcion', defecto: () => '5', opciones: opciones(['1', 'Clase'], ['2', 'Grupo'], ['3', 'Cuenta'], ['4', 'Subcuenta'], ['5', 'Auxiliar']) }], columnas: [['codigo', 'Código'], ['nombre', 'Cuenta'], ['anterior', 'Saldo anterior', 'dinero'], ['debito', 'Débitos', 'dinero'], ['credito', 'Créditos', 'dinero'], ['saldo', 'Saldo', 'dinero']], totales: [['total_debito', 'Débitos'], ['total_credito', 'Créditos']] },
   auxiliar: { parametros: [desde, hasta, { nombre: 'cuenta', etiqueta: 'Cuenta', tipo: 'opcion', fuente: ['cuentas', 'codigo', 'nombre'] }, tercero], columnas: [['fecha', 'Fecha'], ['comprobante', 'Comprobante'], ['cuenta', 'Cuenta'], ['tercero_nombre', 'Tercero'], ['detalle', 'Detalle'], ['debito', 'Débito', 'dinero'], ['credito', 'Crédito', 'dinero'], ['saldo', 'Saldo', 'dinero']], totales: [['saldo_anterior', 'Saldo anterior'], ['saldo_final', 'Saldo final']] },
   'libro-diario': { parametros: [desde, hasta], columnas: [['fecha', 'Fecha'], ['tipo', 'Tipo'], ['numero', 'Número'], ['cuenta', 'Cuenta'], ['cuenta_nombre', 'Nombre'], ['detalle', 'Detalle'], ['debito', 'Débito', 'dinero'], ['credito', 'Crédito', 'dinero']], totales: [['total_debito', 'Débitos'], ['total_credito', 'Créditos']] },

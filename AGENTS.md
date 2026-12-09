@@ -53,7 +53,7 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 - [coco-catalogo](src/js/components/coco/coco-catalogo.md) — Pantalla de cualquier catálogo: barra con búsqueda, exportar y crear, tabla y ficha por pestañas.
 - [coco-ficha](src/js/components/coco/coco-ficha.md) — Formulario declarativo en un drawer con pestañas (derecha en tablet y escritorio, abajo en el celular); devuelve los valores al guardar.
 - [coco-tabla](src/js/components/coco/coco-tabla.md) — Tabla de datos sobre la grilla del kit, con columnas declarativas y aviso de la fila elegida.
-- [README](src/kit-local/README.md) — Copias de trabajo de los componentes del kit que hay que ajustar, para iterar sin publicar el kit en cada cambio.
+- [README](src/vendor/iswc-base/kit-local/README.md) — Copias de trabajo de los componentes del kit que hay que ajustar, para iterar sin publicar el kit en cada cambio.
 - [README](view/ajustes/README.md) — La configuración de la cuenta: empresas y equipo, agentes de IA con su bitácora, y apariencia (tema y paleta).
 - [coco-ajustes](view/ajustes/components/coco-ajustes.md) — Configuración de la cuenta: empresas y equipo, agentes de IA con su bitácora, y apariencia (tema y paleta).
 - [README](view/cartera/README.md) — La cartera por cobrar o por pagar: búsqueda por nombre, totales (total, abonado, saldo, en mora), documentos pendientes, historial de abonos y registro de un abono.
@@ -76,7 +76,7 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 
 ## Excepciones
 
-- `scripts/` no se mueve: scripts/ es el pipeline del producto (build, gate, gen, vendor, perf, kit-local): sus rutas son contrato con las tareas de deno.json y con el despliegue
+- `scripts/` no se mueve: scripts/ es el pipeline del producto (build, gate, gen, vendor, perf, kit-local, offline): sus rutas son contrato con las tareas de deno.json y con el despliegue
 
 <!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
 
@@ -103,8 +103,9 @@ src/js/core/
   apariencia.ts             tema y paleta (Delfín claro por defecto)
   ui.ts · tirilla.ts        formato, caché de listas, CSV, impresión de la tirilla
 src/js/base/                componente.ts (molde + html), controles.ts (selector, campo), zod.ts, props-registro.ts
-src/js/consts/schemas/      api.schemas.ts (lo que llega del API y las definiciones) · componentes.schemas.ts (props)
-                            controladores.schemas.ts (el manifiesto de public-controllers)
+src/js/consts/              los contratos de la app, un `schemas.ts` por area: api/ (lo que llega del API y las
+                            definiciones) · componentes/ (props) · controladores/ (el manifiesto de
+                            public-controllers) · demo/ · loader/ · tags/ · arte/ · aplicacion/
 src/js/components/coco/     coco-app (shell) · coco-acceso · coco-tabla · coco-ficha · coco-catalogo
 view/<vista>/               una carpeta por vista: index.html (la vista sola) · README.md (alcance) · components/
 view/inicio/                inicio · ventas (factura, documentos) · cartera (cartera, caja) · informes · contabilidad · ajustes
@@ -123,7 +124,7 @@ dist/cdn/                   build (se versiona: es lo que sirve GitHub Pages)
 3. **Sin barra superior.** Todo el control va en el panel izquierdo de `<coco-app>`: marca y hamburguesa arriba, módulos al centro, empresa y usuario abajo. El área de trabajo se puede dividir en dos vistas.
 4. **Paleta Delfín y tema claro por defecto**; lo que el usuario elija se guarda en sus preferencias (`PUT /api/preferencias`) y en el navegador.
 5. Cada componente: `.ts` + `.scss` + `.md` + `.json`, registrado en `src/js/kit-tags.ts`, en `src/js/components/coco/all.ts` y en `scripts/gen/fichas.json` (`deno task fichas` genera `.md`, `.json` y la galería).
-6. Tipos con Zod en `src/js/consts/schemas/`; lo que llega del API se parsea, nunca `as`.
+6. Tipos con Zod en `src/js/consts/<area>/schemas.ts` (uno por area); lo que llega del API se parsea, nunca `as`.
 7. Las vistas no llaman `fetch`: usan `api` de `core/api.ts`. Sin sesión se muestra la empresa `demo` (solo lectura) y cada escritura invita a entrar (evento `coco:acceso`).
 8. Los valores que se muestran al digitar (totales de la factura, diferencia del comprobante) son guía: **los definitivos los calcula el API**.
 9. En plantillas `html`, un texto en atributo va como `attr=${valor}` (la base le pone comillas). Nada de `innerHTML` con datos.

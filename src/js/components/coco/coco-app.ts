@@ -14,8 +14,8 @@
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, html } from '../../base/componente.js';
-import type { Modulo } from '../../consts/schemas/api.schemas.js';
-import type { CocoAppProps } from '../../consts/schemas/componentes.schemas.js';
+import type { Modulo } from '../../consts/api/schemas.js';
+import type { CocoAppProps } from '../../consts/componentes/schemas.js';
 import { cargarPerfil, guardarPreferencias, preferenciasLocales, salir, sesion } from '../../core/api.js';
 import { aplicarApariencia } from '../../core/apariencia.js';
 import { angosto } from '../../core/ui.js';

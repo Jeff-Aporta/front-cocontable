@@ -99,7 +99,7 @@ export const LOTE_TAGS = [
 export const PREFIJO = 'coco';
 
 /**
- * Copias LOCALES de componentes del kit (`src/kit-local/`, ver su README): mientras estén aquí la app usa ESTAS
+ * Copias LOCALES de componentes del kit (`src/vendor/iswc-base/kit-local/`, ver su README): mientras estén aquí la app usa ESTAS
  * versiones y no las del CDN. El registrador carga el módulo local cuando aparece el tag, así que la del kit nunca
  * llega a ejecutarse. Cuando la corrección esté firme se sube al iswc-base, se borra la copia y esta entrada.
  */
@@ -117,9 +117,6 @@ export const VIEW_TAGS = {
   contabilidad: ['coco-comprobantes'],
   ajustes: ['coco-ajustes'],
 } as const satisfies Record<string, readonly `coco-${string}`[]>;
-
-export type AppTag = (typeof APP_TAGS)[number] | (typeof VIEW_TAGS)[keyof typeof VIEW_TAGS][number];
-export type Vista = keyof typeof VIEW_TAGS;
 
 /** Carpeta publicada (relativa a `dist/cdn/`) de un componente propio; `null` si no es de la app. */
 export function rutaComponente(tag: string): string | null {

@@ -24,7 +24,7 @@ Una vista es una carpeta autocontenida: `view/<vista>/` con `index.html` (la vis
 `README.md` (alcance y contrato) y `components/`.
 
 1. Componente en `view/<vista>/components/coco-<nombre>.ts` (más su `.scss`): extiende `Componente<Props>`, se recarga con `coco:sesion`, usa `api` y `<coco-tabla>` / `<coco-ficha>`.
-2. Props: schema en `consts/schemas/componentes.schemas.ts` y una línea en `base/props-registro.ts`.
+2. Props: schema en `consts/componentes/schemas.ts` y una línea en `base/props-registro.ts`.
 3. Registro: `kit-tags.ts` (`VIEW_TAGS`), `components/coco/all.ts` y una entrada en `scripts/gen/fichas.json`; luego `deno task fichas`.
 4. Menú: una línea en `core/menu.ts` con su `tag` y `props`.
 5. Página aislada: `view/<vista>/index.html` (copia el patrón de otra vista: mismo arranque que la app, el bloque `iswc:precarga` lo escribe el build) y `view/<vista>/README.md` (alcance, contrato, qué no hacer). El build la registra sola en `src/utils/build.ts` a partir de `VIEW_TAGS`.

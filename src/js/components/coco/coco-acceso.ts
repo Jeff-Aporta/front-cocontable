@@ -8,7 +8,7 @@
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, avisar, html } from '../../base/componente.js';
-import type { CocoAccesoProps } from '../../consts/schemas/componentes.schemas.js';
+import type { CocoAccesoProps } from '../../consts/componentes/schemas.js';
 import { entrar, registrarse } from '../../core/api.js';
 import { textoDe } from '../../core/ui.js';
 

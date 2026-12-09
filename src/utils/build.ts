@@ -21,7 +21,7 @@ import { APP_TAGS, LOTE_TAGS, OVERRIDES_KIT, PREFIJO, SHELL_CRITICO, tagsArranqu
 const raiz = join(import.meta.dirname!, '..', '..');
 /** Entrada del build de la app: el módulo con todos los componentes y vistas (`src/js/app/app.ts`). */
 const BUNDLE = 'src/js/app/app.ts';
-const fuente = (rel: string) => (rel.startsWith('js/') || rel.startsWith('kit-local/') ? `src/${rel}` : rel).replace(/\.js$/, '.ts');
+const fuente = (rel: string) => (rel.startsWith('js/') || rel.startsWith('vendor/iswc-base/kit-local/') ? `src/${rel}` : rel).replace(/\.js$/, '.ts');
 /** Tags de la app (transversales + vistas): todos se sirven con el bundle. */
 const tagsApp = [...APP_TAGS, ...Object.values(VIEW_TAGS).flat()];
 const opts = {
@@ -30,7 +30,7 @@ const opts = {
   planos: ['src/js/boot.ts'],
   // Entradas del build: el bundle de la app, la galería de demo y las copias locales del kit (el registrador las
   // carga por tag). El resto del código de la app entra DENTRO del bundle: no se publica suelto.
-  entradas: ['src/js/app', 'view/demo', 'src/kit-local'],
+  entradas: ['src/js/app', 'view/demo', 'src/vendor/iswc-base/kit-local'],
   tags: {
     ...Object.fromEntries(tagsApp.map((t) => [t, BUNDLE])),
     ...Object.fromEntries(Object.entries(OVERRIDES_KIT).map(([t, r]) => [t, fuente(r)])),

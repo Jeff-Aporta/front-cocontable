@@ -1,5 +1,5 @@
-// @contexto src/kit-local/README.md
-// traer.mjs — copia un componente del kit (fuente en D:/VPS/transversales/iswc-full/base/is-webcomponents/src) a src/kit-local/ con TODO su
+// @contexto src/vendor/iswc-base/kit-local/README.md
+// traer.mjs — copia un componente del kit (fuente en D:/VPS/transversales/iswc-full/base/is-webcomponents/src) a src/vendor/iswc-base/kit-local/ con TODO su
 // cierre de imports relativos, y reescribe los alias `@jeff-aporta/iswc-base/...`:
 //   · módulos internos del mismo componente (utils, schemas) → copia local (relativa)
 //   · componentes y core publicados en el pin → `@jeff-aporta/iswc-base/<carpeta>/<x>.min.mjs` (CDN del pin)
@@ -12,7 +12,7 @@ const args = process.argv.slice(2);
 const kit = (args.find((a) => a.startsWith('--kit='))?.slice(6) ?? 'D:/VPS/transversales/iswc-full/base/is-webcomponents').replace(/\\/g, '/');
 const SRC = path.join(kit, 'src');
 const RAIZ = path.resolve(import.meta.dirname, '..', '..');
-const DEST = path.join(RAIZ, 'src', 'kit-local');
+const DEST = path.join(RAIZ, 'src', 'vendor', 'iswc-base', 'kit-local');
 const deps = JSON.parse(fs.readFileSync(path.join(RAIZ, 'src', 'vendor', 'iswc-base', 'deps.json'), 'utf8'));
 const publicados = new Set(Object.values(deps.tags).flat().concat(Object.values(deps.core ?? {}).flat()));
 const enCdn = (rel) => publicados.has(`${rel}.min.mjs`);
@@ -68,4 +68,4 @@ while (pendientes.length) {
     }
   }
 }
-console.log(`[kit-local] ${hechos.size} módulos copiados a src/kit-local/ desde ${kit}`);
+console.log(`[kit-local] ${hechos.size} módulos copiados a src/vendor/iswc-base/kit-local/ desde ${kit}`);

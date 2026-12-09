@@ -64,7 +64,11 @@ export function colWindow(layout: ColLayout, scrollLeft: number, viewportWidth: 
   while (start < positions.length - 1 && positions[start + 1]! <= scrollLeft) start++;
   let end = start;
   const right = scrollLeft + viewportWidth;
-  while (end < positions.length && positions[end] < right) end++;
+  while (end < positions.length) {
+    const posicion = positions[end];
+    if (posicion === undefined || posicion >= right) break;
+    end++;
+  }
   void totalWidth; // reservado para depuración
   return { start: Math.max(0, start - overscan), end: Math.min(positions.length, end + overscan) };
 }

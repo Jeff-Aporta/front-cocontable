@@ -35,7 +35,7 @@ sueltos con `@prop`) o `IswcElement` (estático).
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, html } from '../../../src/js/base/componente.js';
-import type { CocoXProps } from '../../../src/js/consts/schemas/componentes.schemas.js';
+import type { CocoXProps } from '../../../src/js/consts/componentes/schemas.js';
 
 class CocoX extends Componente<CocoXProps> {
   static override tag = 'coco-x';
@@ -76,7 +76,7 @@ define(CocoX);
 
 ## 4. Props con Zod
 
-1. Schema en `src/js/consts/schemas/componentes.schemas.ts`: `export const CocoXPropsSchema = z.object({...})` y su `type … = z.infer<…>`.
+1. Schema en `src/js/consts/componentes/schemas.ts`: `export const CocoXPropsSchema = z.object({...})` y su `type … = z.infer<…>`.
 2. Registro en `src/js/base/props-registro.ts`: `registrarClaves('coco-x', CocoXPropsSchema)`.
 3. Datos de fuera (API, URL, almacenamiento): `safeParse`, nunca `as`.
 

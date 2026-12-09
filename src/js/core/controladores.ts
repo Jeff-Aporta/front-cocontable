@@ -9,10 +9,10 @@
  *
  * Lo que el front pone: el token de sesión y la empresa activa (cabecera `x-empresa`).
  */
-import { ZManifiesto } from '../consts/schemas/controladores.schemas.js';
-import type { Manifiesto } from '../consts/schemas/controladores.schemas.js';
-import { FilaSchema } from '../consts/schemas/api.schemas.js';
-import type { Fila } from '../consts/schemas/api.schemas.js';
+import { ZManifiesto } from '../consts/controladores/schemas.js';
+import type { Manifiesto } from '../consts/controladores/schemas.js';
+import { FilaSchema } from '../consts/api/schemas.js';
+import type { Fila } from '../consts/api/schemas.js';
 import type { Cliente, ConfigCliente } from '@cocontable/dominio';
 import type { Cliente as ClienteIdentidad } from '@cocontable/identity';
 

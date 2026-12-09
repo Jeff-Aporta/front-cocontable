@@ -25,6 +25,7 @@ import { localBrowser, Stagehand } from '@browserbasehq/stagehand';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type CredencialesMiniMax, crearGeneradorMiniMax } from './minimax.ts';
+import type { EventoConsola, Pagina } from './schemas.ts';
 
 /** Edge del sistema: Stagehand buscaría el Chrome del usuario si no se le da ruta (regla: siempre Edge). */
 const RUTAS_EDGE = [
@@ -53,13 +54,6 @@ const rutaNavegador = (): string | undefined => {
 /** Carpeta de tiras PNG del e2e (versionable): `tests/e2e/tiras`. */
 export const CARPETA_TIRAS = fileURLToPath(new URL('../../../tests/e2e/tiras/', import.meta.url));
 
-type Pagina = {
-  goto(url: string, o?: { waitUntil?: string }): Promise<unknown>;
-  evaluate<T, A>(fn: (a: A) => T, arg?: A): Promise<T>;
-  on(evento: string, fn: (m: { type(): string; text(): string }) => void): void;
-  screenshot(o: { path: string; fullPage?: boolean }): Promise<unknown>;
-};
-
 /**
  * Abre la ruta (relativa a la raíz de la app) y espera a que el arranque marque `data-app-ready`.
  * `llm`: credenciales de `credencialesMiniMax()` para usar `stagehand.act()`/`extract()` (fuera del gate).
@@ -73,10 +67,14 @@ export async function abrir(ruta = 'index.html', opciones: { llm?: CredencialesM
     browser,
     ...(opciones.llm ? { model: { generate: crearGeneradorMiniMax(opciones.llm) }, domSettleTimeoutMs: 600 } : {}),
   } as Parameters<typeof Stagehand.create>[0]);
-  const [page] = (await browser.context.pages()) as unknown as Pagina[];
+  const [page] = await browser.context.pages();
   if (!page) throw new Error('harness: el navegador no abrió página');
   const errores: string[] = [];
-  page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  page.on('console', (m: EventoConsola) => {
+    const params = m.params;
+    if (!params || params['type'] !== 'error') return;
+    errores.push(textoDeConsola(params['args']));
+  });
   await page.goto(new URL(ruta, base).href, { waitUntil: 'load' });
   // La app marca `data-app-ready` al terminar el arranque (o a los 6 s por su watchdog).
   await esperar(page, () => document.documentElement.hasAttribute('data-app-ready'), 15_000);
@@ -91,6 +89,18 @@ export async function abrir(ruta = 'index.html', opciones: { llm?: CredencialesM
       await browser.close().catch(() => {});
     },
   };
+}
+
+/** El texto de un error de consola (los argumentos del CDP: cada uno con su `value`). */
+function textoDeConsola(args: unknown): string {
+  if (!Array.isArray(args)) return '';
+  const partes: string[] = [];
+  for (const a of args) {
+    if (typeof a !== 'object' || a === null || !('value' in a)) continue;
+    const valor = a.value;
+    if (typeof valor === 'string') partes.push(valor);
+  }
+  return partes.join(' ');
 }
 
 /** Guarda una tira PNG en `tests/e2e/tiras/<nombre>.png` y devuelve su ruta. */

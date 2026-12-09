@@ -4,7 +4,7 @@
  * Es un documento de impresión aparte (en un iframe oculto), no interfaz de la app: por eso arma su propio HTML,
  * siempre con los textos escapados.
  */
-import type { Fila } from '../consts/schemas/api.schemas.js';
+import type { Fila } from '../consts/api/schemas.js';
 import { dinero, num } from './ui.js';
 
 const esc = (s: unknown): string => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

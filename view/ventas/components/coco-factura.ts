@@ -16,8 +16,8 @@ import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, avisar, html } from '../../../src/js/base/componente.js';
 import { campo, detalle, selector } from '../../../src/js/base/controles.js';
-import type { Fila } from '../../../src/js/consts/schemas/api.schemas.js';
-import type { CocoFacturaProps } from '../../../src/js/consts/schemas/componentes.schemas.js';
+import type { Fila } from '../../../src/js/consts/api/schemas.js';
+import type { CocoFacturaProps } from '../../../src/js/consts/componentes/schemas.js';
 import { api, sesion } from '../../../src/js/core/api.js';
 import { catalogo } from '../../../src/js/core/catalogos.js';
 import { dinero, hoy, limpiarCache, listaCacheada, num, opcionesDe } from '../../../src/js/core/ui.js';
@@ -266,7 +266,19 @@ class CocoFactura extends Componente<CocoFacturaProps> {
       </section>
       <section class="pie" part="pie">
         <div class="lado">
-          ${retenciones.length ? html`<div class="retenciones"><span class="rotulo">Retenciones</span>${retenciones.map((i) => { const codigo = String(i['codigo']); return html`<label class="check"><input type="checkbox" ?checked=${this.#retenciones.has(codigo)} onchange=${() => { if (this.#retenciones.has(codigo)) this.#retenciones.delete(codigo); else this.#retenciones.add(codigo); this.props = {}; }}>${String(i['nombre'])}</label>`; })}</div>` : null}
+          ${retenciones.length
+            ? html`<div class="retenciones"><span class="rotulo">Retenciones</span>${
+              retenciones.map((i) => {
+                const codigo = String(i['codigo']);
+                const cambiar = (): void => {
+                  if (this.#retenciones.has(codigo)) this.#retenciones.delete(codigo);
+                  else this.#retenciones.add(codigo);
+                  this.props = {};
+                };
+                return html`<label class="check"><input type="checkbox" ?checked=${this.#retenciones.has(codigo)} onchange=${cambiar}>${String(i['nombre'])}</label>`;
+              })
+            }</div>`
+            : null}
           ${campo('Observaciones', 'text', this.#enc['observaciones'] ?? '', (v) => { this.#enc['observaciones'] = v; })}
         </div>
         <dl class="totales" part="totales">

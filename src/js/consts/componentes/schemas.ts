@@ -6,7 +6,7 @@
  * Cada schema se registra en `base/props-registro.ts` con una línea.
  */
 import { z } from '../../base/zod.js';
-import { CampoSchema, ColumnaSchema } from './api.schemas.js';
+import { CampoSchema, ColumnaSchema } from '../api/schemas.js';
 
 const fila = z.record(z.string(), z.unknown());
 

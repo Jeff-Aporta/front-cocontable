@@ -7,8 +7,7 @@
  * en fondos o pseudo-elementos (sin foco, sin clics, sin texto alternativo) y se oculta en pantallas angostas
  * (mixin `v.adorno` en `src/styles/_vista.scss`).
  */
-export const ARTE = ['isla', 'hamaca', 'paisaje', 'agua-de-coco', 'mojito', 'coctel', 'gafas', 'sombrilla', 'palma', 'olas', 'coco'] as const;
-export type Arte = (typeof ARTE)[number];
+import { ARTE } from '../consts/arte/schemas.js';
 
 /** Declara las variables del arte en `:root` (idempotente). */
 export function declararArte(raiz: HTMLElement = document.documentElement): void {

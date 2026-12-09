@@ -230,13 +230,13 @@ function numeroLocal(n: number): string {
 }
 
 export class IswcAgGrid extends IswcElement {
-  static override tag = 'iswc-ag-grid';
+  static tag = 'iswc-ag-grid';
   declare static events: AgGridEventos;
-  static override css = css;
-  static override deps = ['iswc-icon', 'iswc-button', 'iswc-dialog', 'iswc-checkbox', 'iswc-check-icon-button'];
+  static css = css;
+  static deps = ['iswc-icon', 'iswc-button', 'iswc-dialog', 'iswc-checkbox', 'iswc-check-icon-button'];
 
-  static override template = TEMPLATE;
-  static override observed = [
+  static template = TEMPLATE;
+  static observed = [
       'rows', 'columns', 'get-row-id',
       'page-size', 'page-size-options', 'pagination',
       'row-selection', 'selectable', 'checkboxes', 'density',

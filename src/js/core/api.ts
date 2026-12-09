@@ -8,10 +8,10 @@
  *   entidades del contrato, son las operaciones de la app.
  * - Sesión: token Bearer y empresa activa en `localStorage`. Sin sesión la empresa activa es `demo` (solo lectura).
  * - Cada cambio de sesión o de empresa emite `coco:sesion` en `window`: el shell y las vistas se repintan.
- * - Los datos externos se validan con Zod en `consts/schemas/api.schemas.ts`; aquí nunca se castea con `as` un cuerpo.
+ * - Los datos externos se validan con Zod en `consts/api/schemas.ts`; aquí nunca se castea con `as` un cuerpo.
  */
-import { PerfilSchema } from '../consts/schemas/api.schemas.js';
-import type { Perfil, Fila } from '../consts/schemas/api.schemas.js';
+import { PerfilSchema } from '../consts/api/schemas.js';
+import type { Perfil, Fila } from '../consts/api/schemas.js';
 import { cargarControllers, controlador, fijarToken } from './controladores.js';
 import type { Controlador, EstadoControllers, RutaEntidad } from './controladores.js';
 

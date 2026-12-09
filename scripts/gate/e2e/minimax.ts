@@ -8,16 +8,11 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { z } from 'zod';
+import type { Bloque, CredencialesMiniMax, ParamsGenerador, RespuestaMiniMax } from './schemas.ts';
+import { BloqueSchema, DevTokenSchema, RespuestaMiniMaxSchema } from './schemas.ts';
 
-export const DevTokenSchema = z.object({
-  minimax: z.object({
-    apiKey: z.string().min(10),
-    model: z.string().default('MiniMax-M3'),
-    baseUrl: z.string().url().default('https://api.minimax.io/v1'),
-  }),
-}).passthrough();
-export type CredencialesMiniMax = z.infer<typeof DevTokenSchema>['minimax'];
+export { DevTokenSchema };
+export type { CredencialesMiniMax };
 
 /** Credenciales de `dev-token.json`, o `null` si no hay (la prueba se salta con motivo). */
 export function credencialesMiniMax(raiz = Deno.cwd()): CredencialesMiniMax | null {
@@ -34,17 +29,20 @@ const esperarMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function normalizarJson(texto: string): unknown {
   let t = texto.trim();
   const cercos = t.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/);
-  if (cercos) t = cercos[1]!.trim();
+  if (cercos && cercos[1] !== undefined) t = cercos[1].trim();
   if (!/^[[{]/.test(t)) {
     const ini = [t.indexOf('{'), t.indexOf('[')].filter((i) => i >= 0).sort((a, b) => a - b)[0];
     if (ini === undefined) throw new Error(`MiniMax no devolvió JSON: ${texto.slice(0, 200)}`);
-    const abre = t[ini]!;
+    const abre = t.charAt(ini);
     const cierra = abre === '{' ? '}' : ']';
     let prof = 0;
     let fin = -1;
     for (let i = ini; i < t.length; i++) {
-      if (t[i] === abre) prof++;
-      else if (t[i] === cierra && --prof === 0) { fin = i + 1; break; }
+      if (t.charAt(i) === abre) prof++;
+      else if (t.charAt(i) === cierra && --prof === 0) {
+        fin = i + 1;
+        break;
+      }
     }
     if (fin < 0) throw new Error(`JSON incompleto de MiniMax: ${texto.slice(0, 200)}`);
     t = t.slice(ini, fin);
@@ -52,33 +50,53 @@ function normalizarJson(texto: string): unknown {
   return JSON.parse(t);
 }
 
-type Bloque = { type?: string; text?: string; mimeType?: string; data?: string; content?: unknown[]; input?: unknown };
+/** Convierte el contenido de un mensaje en las partes que entiende el API (`text` o `image_url`). */
 function aPartes(bloques: unknown): Array<Record<string, unknown>> {
-  return (Array.isArray(bloques) ? bloques : [bloques]).flatMap((b: Bloque | string) => {
-    if (typeof b === 'string') return [{ type: 'text', text: b }];
-    if (!b || typeof b !== 'object') return [];
-    if (b.type === 'text') return [{ type: 'text', text: b.text }];
-    if (b.type === 'image') return [{ type: 'image_url', image_url: { url: `data:${b.mimeType};base64,${b.data}` } }];
-    return [{ type: 'text', text: `[${b.type}] ${JSON.stringify(b.input ?? b.content ?? b)}` }];
-  });
+  const lista = Array.isArray(bloques) ? bloques : [bloques];
+  const partes: Array<Record<string, unknown>> = [];
+  for (const bruto of lista) {
+    if (typeof bruto === 'string') {
+      partes.push({ type: 'text', text: bruto });
+      continue;
+    }
+    const b = BloqueSchema.safeParse(bruto);
+    if (!b.success) continue;
+    partes.push(parteDe(b.data));
+  }
+  return partes;
+}
+
+/** La parte que corresponde a un bloque ya validado. */
+function parteDe(b: Bloque): Record<string, unknown> {
+  if (b.type === 'text') return { type: 'text', text: b.text };
+  if (b.type === 'image') return { type: 'image_url', image_url: { url: `data:${b.mimeType};base64,${b.data}` } };
+  return { type: 'text', text: `[${b.type}] ${JSON.stringify(b.input ?? b.content ?? b)}` };
 }
 
 /** Generador para `Stagehand.create({ browser, model: { generate } })`. */
 export function crearGeneradorMiniMax(c: CredencialesMiniMax) {
   const endpoint = `${c.baseUrl.replace(/\/+$/, '')}/chat/completions`;
-  // deno-lint-ignore no-explicit-any
-  return async function generar(params: any) {
-    const esquema = params?.responseFormat?.schema ? JSON.stringify(params.responseFormat.schema) : '';
+  return async function generar(params: ParamsGenerador) {
+    const esquema = params.responseFormat?.schema ? JSON.stringify(params.responseFormat.schema) : '';
     const avisoJson = '\n\nDevuelve UN SOLO objeto JSON válido que cumpla EXACTAMENTE el esquema, sin markdown ni texto extra.'
       + (esquema ? ` Esquema:\n${esquema}` : '');
     const mensajes: Array<Record<string, unknown>> = [];
     if (params.systemPrompt) mensajes.push({ role: 'system', content: params.systemPrompt + avisoJson });
     for (const m of params.messages ?? []) {
       const partes = aPartes(m.content);
-      mensajes.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: partes.length === 1 && partes[0]!.type === 'text' ? partes[0]!.text : partes });
+      const primero = partes[0];
+      const soloTexto = partes.length === 1 && primero?.type === 'text';
+      mensajes.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: soloTexto ? primero.text : partes });
     }
     if (!mensajes.length) mensajes.push({ role: 'user', content: 'Responde según el esquema pedido.' });
-    const cuerpo = { model: c.model, thinking: { type: 'disabled' }, temperature: params.temperature ?? 0.1, max_completion_tokens: 4096, messages: mensajes, response_format: { type: 'json_object' } };
+    const cuerpo = {
+      model: c.model,
+      thinking: { type: 'disabled' },
+      temperature: params.temperature ?? 0.1,
+      max_completion_tokens: 4096,
+      messages: mensajes,
+      response_format: { type: 'json_object' },
+    };
     let ultimo: Error | null = null;
     for (let intento = 1; intento <= 3; intento++) {
       const res = await fetch(endpoint, {
@@ -87,23 +105,32 @@ export function crearGeneradorMiniMax(c: CredencialesMiniMax) {
         body: JSON.stringify(cuerpo),
         signal: AbortSignal.timeout(120_000),
       });
-      const d = await res.json().catch(() => ({}));
+      const crudo: unknown = await res.json().catch(() => ({}));
+      const d = RespuestaMiniMaxSchema.safeParse(crudo);
+      const datos: RespuestaMiniMax = d.success ? d.data : {};
       if (!res.ok) {
-        ultimo = new Error(`MiniMax ${res.status}: ${d?.base_resp?.status_msg ?? d?.error?.message ?? ''}`);
-        if (res.status === 429 || res.status >= 500) { await esperarMs(2000 * intento); continue; }
+        ultimo = new Error(`MiniMax ${res.status}: ${datos.base_resp?.status_msg ?? datos.error?.message ?? ''}`);
+        if (res.status === 429 || res.status >= 500) {
+          await esperarMs(2000 * intento);
+          continue;
+        }
         throw ultimo;
       }
-      const content = String(d?.choices?.[0]?.message?.content ?? '');
+      const content = String(datos.choices?.[0]?.message?.content ?? '');
       try {
         return {
           role: 'assistant',
           content: { type: 'text', text: content },
           outputFormat: 'json_schema',
           structuredContent: normalizarJson(content),
-          usage: { inputTokens: d?.usage?.prompt_tokens ?? 0, outputTokens: d?.usage?.completion_tokens ?? 0, totalTokens: d?.usage?.total_tokens ?? 0 },
+          usage: {
+            inputTokens: datos.usage?.prompt_tokens ?? 0,
+            outputTokens: datos.usage?.completion_tokens ?? 0,
+            totalTokens: datos.usage?.total_tokens ?? 0,
+          },
         };
       } catch (e) {
-        ultimo = e as Error;
+        ultimo = e instanceof Error ? e : new Error(String(e));
         await esperarMs(1500 * intento);
       }
     }

@@ -9,8 +9,9 @@
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, avisar, html } from '../../base/componente.js';
-import type { Catalogo, Fila } from '../../consts/schemas/api.schemas.js';
-import type { CocoCatalogoProps } from '../../consts/schemas/componentes.schemas.js';
+import type { Catalogo, Fila } from '../../consts/api/schemas.js';
+import { FilaSchema } from '../../consts/api/schemas.js';
+import type { CocoCatalogoProps } from '../../consts/componentes/schemas.js';
 import { ErrorApi, api, sesion } from '../../core/api.js';
 import { catalogo } from '../../core/catalogos.js';
 import { aCsv, descargar, hoy, limpiarCache, textoDe } from '../../core/ui.js';
@@ -111,6 +112,24 @@ class CocoCatalogo extends Componente<CocoCatalogoProps> {
       this.#abierta = fila ?? {};
       this.props = {};
     };
+    const abrirFila = (e: Event): void => {
+      const d: unknown = e instanceof CustomEvent ? e.detail : null;
+      if (!d || typeof d !== 'object' || !('fila' in d)) return;
+      const fila = FilaSchema.safeParse(d.fila);
+      if (!fila.success) return;
+      abrir(this.#filas.find((f) => f[def.llave] === fila.data[def.llave]) ?? null);
+    };
+    const cerrarFicha = (): void => {
+      this.#abierta = null;
+      this.props = {};
+    };
+    const guardarFicha = (e: Event): void => {
+      const d: unknown = e instanceof CustomEvent ? e.detail : null;
+      if (!d || typeof d !== 'object' || !('valores' in d)) return;
+      const valores = FilaSchema.safeParse(d.valores);
+      if (!valores.success) return;
+      void this.#guardar(def, valores.data);
+    };
     root.append(html`
       <header class="barra" part="barra">
         <h1 class="titulo"><iswc-icon icon=${def.icono}></iswc-icon>${def.titulo}</h1>
@@ -118,8 +137,8 @@ class CocoCatalogo extends Componente<CocoCatalogoProps> {
         <iswc-button variant="outlined" onclick=${() => descargar(`${def.id}-${hoy()}.csv`, aCsv(visibles, def.columnas))}><iswc-icon slot="prefix" icon="mdi:microsoft-excel"></iswc-icon>Exportar</iswc-button>
         ${sesion.puedeEscribir ? html`<iswc-button data-crear onclick=${() => abrir(null)}><iswc-icon slot="prefix" icon="mdi:plus"></iswc-icon>Crear</iswc-button>` : null}
       </header>
-      ${this.#cargando ? html`<p class="aviso">Cargando…</p>` : html`<coco-tabla part="tabla" oncoco-fila=${(e: Event) => { const d: unknown = e instanceof CustomEvent ? e.detail : null; if (d && typeof d === 'object' && 'fila' in d) abrir(this.#filas.find((f) => f[def.llave] === Object(d.fila)[def.llave]) ?? null); }}></coco-tabla>`}
-      <coco-ficha oncoco-cerrar=${() => { this.#abierta = null; this.props = {}; }} oncoco-guardar=${(e: Event) => { const d: unknown = e instanceof CustomEvent ? e.detail : null; if (d && typeof d === 'object' && 'valores' in d) void this.#guardar(def, Object(d.valores)); }} oncoco-eliminar=${() => void this.#eliminar(def)}></coco-ficha>
+      ${this.#cargando ? html`<p class="aviso">Cargando…</p>` : html`<coco-tabla part="tabla" oncoco-fila=${abrirFila}></coco-tabla>`}
+      <coco-ficha oncoco-cerrar=${cerrarFicha} oncoco-guardar=${guardarFicha} oncoco-eliminar=${() => void this.#eliminar(def)}></coco-ficha>
     `);
     const tabla = root.querySelector('coco-tabla');
     if (tabla) Object.assign(tabla, { props: { columnas: def.columnas, filas, vacio: q ? 'Nada coincide con la búsqueda.' : `Aún no hay ${def.titulo.toLowerCase()}.` } });

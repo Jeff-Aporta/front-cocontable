@@ -16,9 +16,9 @@
  * vienen precargados por el HTML).
  */
 import { KIT_TAGS, tagsArranque } from './kit-tags.js';
+import type { Estado } from './consts/aplicacion/schemas.js';
 
 (function () {
-  type Estado = { theme?: unknown; palette?: unknown };
   const raiz = document.documentElement;
   const leer = (k: string): string | null => {
     try {
@@ -30,7 +30,11 @@ import { KIT_TAGS, tagsArranque } from './kit-tags.js';
   const json = (t: string | null): Estado => {
     try {
       const v: unknown = t ? JSON.parse(t) : null;
-      return v && typeof v === 'object' ? (v as Estado) : {};
+      const estado: Estado = {};
+      if (typeof v !== 'object' || v === null) return estado;
+      if ('theme' in v && typeof v.theme === 'string') estado.theme = v.theme;
+      if ('palette' in v && typeof v.palette === 'string') estado.palette = v.palette;
+      return estado;
     } catch {
       return {};
     }
@@ -57,5 +61,5 @@ import { KIT_TAGS, tagsArranque } from './kit-tags.js';
   raiz.classList.toggle('theme-light', tema === 'light');
   raiz.dataset.palette = texto(q.palette) || texto(cfg.palette) || leer('iswc-palette') || raiz.dataset.palette || 'delfin';
   // Tags del arranque: el script de arranque los pide al loader (el lote del kit y el bundle de la app).
-  (globalThis as { __COCO_TAGS__?: { kit: string[]; app: string[] } }).__COCO_TAGS__ = { kit: [...KIT_TAGS], app: tagsArranque() };
+  globalThis.__COCO_TAGS__ = { kit: [...KIT_TAGS], app: tagsArranque() };
 })();

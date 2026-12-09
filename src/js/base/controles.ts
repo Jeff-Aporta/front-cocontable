@@ -3,7 +3,7 @@
  * controles.ts — fábricas de controles del kit ya cableados (selector con opciones, campo con valor y aviso de cambio)
  * y lectura segura del `detail` de un evento. Evita repetir en cada vista el mismo armado de `<iswc-select>`.
  */
-import type { Fila, Opcion } from '../consts/schemas/api.schemas.js';
+import type { Fila, Opcion } from '../consts/api/schemas.js';
 
 /** `detail` de un CustomEvent como objeto plano (vacío si no lo es). */
 export function detalle(e: Event): Fila {

@@ -4,7 +4,7 @@
  * de valores de los controles del kit y caché corta de las listas que alimentan los selectores.
  */
 import { api } from './api.js';
-import type { Fila, Opcion } from '../consts/schemas/api.schemas.js';
+import type { Fila, Opcion } from '../consts/api/schemas.js';
 
 const PESOS = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });

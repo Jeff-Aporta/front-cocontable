@@ -15,16 +15,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { KIT_TAGS, APP_TAGS, VIEW_TAGS } from '../../src/js/kit-tags.ts';
+import type { Contexto, InformePagina, Navegador, Pagina, Peticion, Respuesta } from './schemas.ts';
+import { esModuloNavegador } from './schemas.ts';
 
 /** Kit del transversales: solo para el navegador (Edge headless). */
 const KIT = (Deno.env.get('ISWC_KIT') ?? 'D:/VPS/transversales/iswc-full/base/is-webcomponents').replace(/\\/g, '/');
-const { lanzarChromium, cerrarChromium, rutaEdge } = await import(
-  `file:///${KIT}/tests/_shared/navegador.ts` as unknown as {
-    lanzarChromium: (o?: Record<string, unknown>) => Promise<any>;
-    cerrarChromium: (b: unknown, ms?: number) => Promise<void>;
-    rutaEdge: () => string | null;
-  }
-);
+const especificador = `file:///${KIT}/tests/_shared/navegador.ts`;
+const modulo: unknown = await import(especificador);
+if (!esModuloNavegador(modulo)) throw new Error(`el módulo del navegador del kit no es el esperado: ${especificador}`);
 
 const arg = (k: string, def: string): string => Deno.args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? def;
 const URL_BASE = arg('url', 'http://127.0.0.1:8422/');
@@ -35,9 +33,9 @@ const SALIDA = resolve(arg('out', join('.tmp', 'medidas', `${ETIQUETA}.json`)));
 const HIJOS_AG_GRID = ['iswc-checkbox', 'iswc-check-icon-button', 'iswc-date-picker', 'iswc-context-menu'];
 const ESPERADOS = [...KIT_TAGS, ...HIJOS_AG_GRID, ...APP_TAGS, ...Object.values(VIEW_TAGS).flat()];
 
-const navegador = await lanzarChromium();
-const contexto = await navegador.newContext({ viewport: { width: 1440, height: 900 } });
-const pagina = await contexto.newPage();
+const navegador: Navegador = await modulo.lanzarChromium();
+const contexto: Contexto = await navegador.newContext({ viewport: { width: 1440, height: 900 } });
+const pagina: Pagina = await contexto.newPage();
 
 /** Cronologia de red: una fila por peticion (con bytes y tiempos). */
 const red: {
@@ -51,8 +49,8 @@ const red: {
   fallo: string | null;
 }[] = [];
 const marcas = new Map<string, number>();
-pagina.on('request', (p: any) => marcas.set(p.url(), Date.now()));
-pagina.on('response', async (p: any) => {
+pagina.on('request', (p: Peticion) => marcas.set(p.url(), Date.now()));
+pagina.on('response', async (p: Respuesta) => {
   const u = p.url();
   const req = p.request();
   const inicio = marcas.get(u) ?? Date.now();
@@ -75,13 +73,13 @@ pagina.on('response', async (p: any) => {
     fallo: null,
   });
 });
-pagina.on('requestfailed', (p: any) => {
+pagina.on('requestfailed', (p: Peticion) => {
   const u = p.url();
   const inicio = marcas.get(u) ?? Date.now();
   red.push({
     url: u,
-    metodo: p.method(),
-    tipo: p.resourceType(),
+    metodo: p.request().method(),
+    tipo: p.request().resourceType(),
     estado: null,
     bytes: 0,
     inicio,
@@ -92,17 +90,18 @@ pagina.on('requestfailed', (p: any) => {
 
 /** Parchea `customElements.define` y la marca `data-app-ready`; el reloj es el del documento (`performance.now()`). */
 await pagina.addInitScript(() => {
-  const w = globalThis as unknown as Record<string, unknown>;
-  w.__define = {};
+  globalThis.__define = {};
   const orig = customElements.define.bind(customElements);
-  customElements.define = (name: string, ctor: unknown, opts?: ElementDefinitionOptions) => {
-    (w.__define as Record<string, number>)[name] = performance.now();
+  customElements.define = (name: string, ctor: CustomElementConstructor, opts?: ElementDefinitionOptions) => {
+    const registro = globalThis.__define ?? {};
+    registro[name] = performance.now();
+    globalThis.__define = registro;
     return orig(name, ctor, opts);
   };
-  w.__appReady = null;
+  globalThis.__appReady = null;
   const reloj = setInterval(() => {
-    if (w.__appReady === null && document.documentElement?.hasAttribute('data-app-ready')) {
-      w.__appReady = performance.now();
+    if (globalThis.__appReady === null && document.documentElement?.hasAttribute('data-app-ready')) {
+      globalThis.__appReady = performance.now();
       clearInterval(reloj);
     }
   }, 5);
@@ -112,19 +111,19 @@ const t0 = Date.now();
 await pagina.goto(URL_BASE, { waitUntil: 'load', timeout: 120_000 });
 await pagina.waitForTimeout(2500);
 
-const enPagina = await pagina.evaluate((esperados: string[]) => {
-  const w = globalThis as unknown as Record<string, any>;
+const enPagina: InformePagina = await pagina.evaluate((esperados: string[]): InformePagina => {
   const paints = performance.getEntriesByType('paint').map((p) => ({ nombre: p.name, inicio: p.startTime }));
-  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const nav = performance.getEntriesByType('navigation')[0];
+  const numero = (v: unknown): number | null => (typeof v === 'number' ? v : null);
   return {
-    define: w.__define ?? {},
-    appReady: w.__appReady ?? null,
+    define: globalThis.__define ?? {},
+    appReady: globalThis.__appReady ?? null,
     paints,
-    dcl: nav?.domContentLoadedEventEnd ?? null,
-    load: nav?.loadEventEnd ?? null,
-    responseEnd: nav?.responseEnd ?? null,
-    definidos: esperados.map((t) => [t, Boolean(customElements.get(t))]),
-    cargados: Object.keys(w.__define ?? {}).length,
+    dcl: nav ? numero(Reflect.get(nav, 'domContentLoadedEventEnd')) : null,
+    load: nav ? numero(Reflect.get(nav, 'loadEventEnd')) : null,
+    responseEnd: nav ? numero(Reflect.get(nav, 'responseEnd')) : null,
+    definidos: esperados.map((t): [string, boolean] => [t, Boolean(customElements.get(t))]),
+    cargados: Object.keys(globalThis.__define ?? {}).length,
   };
 }, ESPERADOS);
 
@@ -146,14 +145,14 @@ const porEstado = new Map<number, number>();
 for (const p of red) porEstado.set(p.estado ?? 0, (porEstado.get(p.estado ?? 0) ?? 0) + 1);
 
 const msTag = (tag: string): number | null => {
-  const v = (enPagina.define as Record<string, number>)[tag];
+  const v = enPagina.define[tag];
   return typeof v === 'number' ? Math.round(v) : null;
 };
 
 const informe = {
   etiqueta: ETIQUETA,
   url: URL_BASE,
-  navegador: `msedge (${rutaEdge()})`,
+  navegador: `msedge (${modulo.rutaEdge()})`,
   cuando: new Date().toISOString(),
   arranque: Date.now() - t0,
   peticiones: red.length,
@@ -179,4 +178,4 @@ console.log(`  por origen: ${JSON.stringify(informe.porOrigen)}`);
 const sinDefinir = Object.entries(informe.definidos).filter(([, v]) => !v).map(([k]) => k);
 console.log(`  tags sin definir: ${sinDefinir.length ? sinDefinir.join(', ') : 'ninguno'}`);
 console.log(`  datos: ${SALIDA}`);
-await cerrarChromium(navegador);
+await modulo.cerrarChromium(navegador);

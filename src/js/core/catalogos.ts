@@ -3,8 +3,8 @@
  * catalogos.ts — definición declarativa de los catálogos (tabla + ficha por pestañas). `<coco-catalogo>` pinta cualquiera
  * de ellos: para agregar un catálogo o un campo se toca SOLO este archivo. Las rutas son las del CRUD de DER del API.
  */
-import { CatalogoSchema } from '../consts/schemas/api.schemas.js';
-import type { CampoEntrada, Catalogo, ColumnaEntrada } from '../consts/schemas/api.schemas.js';
+import { CatalogoSchema } from '../consts/api/schemas.js';
+import type { CampoEntrada, Catalogo, ColumnaEntrada } from '../consts/api/schemas.js';
 
 const siNo = (nombre: string, etiqueta: string, pestana: string, defecto = false): CampoEntrada => ({ nombre, etiqueta, tipo: 'si-no', pestana, defecto });
 const op = (...pares: [string, string][]) => pares.map(([valor, texto]) => ({ valor, texto }));
