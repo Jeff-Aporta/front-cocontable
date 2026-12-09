@@ -13,7 +13,7 @@
 import { PerfilSchema } from '../consts/api/schemas.js';
 import type { Perfil, Fila } from '../consts/api/schemas.js';
 import { cargarControllers, controlador, fijarToken } from './controladores.js';
-import type { Controlador, EstadoControllers, RutaEntidad } from './controladores.js';
+import type { Controlador, EstadoControllers, RutaEntidad } from '../consts/controladores/schemas.js';
 
 const LLAVE_TOKEN = 'coco:token';
 const LLAVE_EMPRESA = 'coco:empresa';
@@ -80,7 +80,8 @@ function avisarCambio(): void {
 /** Los controllers del API (el manifiesto y los módulos que sirve `GET public-controllers`), o `null` si no cargan. */
 async function estadoApi(): Promise<EstadoControllers | null> {
   try {
-    return await cargarControllers(baseApi(), () => sesion.token, () => sesion.empresa);
+    const estado = await cargarControllers(baseApi(), () => sesion.token, () => sesion.empresa);
+    return estado;
   } catch {
     return null;
   }

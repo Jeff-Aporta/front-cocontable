@@ -15,8 +15,8 @@
  */
 import { definirPruebas } from '../../src/vendor/iswc-base/tools/pruebas.ts';
 import { abrir, enSombra } from '../../scripts/gate/e2e/harness.ts';
+import type { Sesion } from './schemas.ts';
 
-type Sesion = Awaited<ReturnType<typeof abrir>>;
 let s: Sesion;
 
 /** API local de desarrollo (el que ve la app en localhost). */

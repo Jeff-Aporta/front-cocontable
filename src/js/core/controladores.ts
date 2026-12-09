@@ -10,50 +10,16 @@
  * Lo que el front pone: el token de sesión y la empresa activa (cabecera `x-empresa`).
  */
 import { ZManifiesto } from '../consts/controladores/schemas.js';
-import type { Manifiesto } from '../consts/controladores/schemas.js';
+import type { Controlador, ControladorCrudo, EstadoControllers, Manifiesto, ModuloIdentidad, ModuloServido, RutaEntidad } from '../consts/controladores/schemas.js';
+import type { Cliente } from '@cocontable/dominio';
+import type { Cliente as ClienteIdentidad } from '@cocontable/identity';
 import { FilaSchema } from '../consts/api/schemas.js';
 import type { Fila } from '../consts/api/schemas.js';
-import type { Cliente, ConfigCliente } from '@cocontable/dominio';
-import type { Cliente as ClienteIdentidad } from '@cocontable/identity';
-
-/** El controller de una entidad tal como lo sirve el API (la fila es la de esa entidad). */
-type ControladorCrudo = {
-  list(): Promise<unknown[]>;
-  get(fila: unknown): Promise<unknown>;
-  post(fila: unknown): Promise<unknown>;
-  put(fila: unknown): Promise<unknown>;
-  delete(fila: unknown): Promise<unknown>;
-};
-
-/** El controller de una entidad, con la fila validada como registro (el front no redeclara las entidades). */
-export type Controlador = {
-  list(): Promise<Fila[]>;
-  get(llave: Fila): Promise<Fila | null>;
-  post(fila: Fila): Promise<Fila>;
-  put(fila: Fila): Promise<Fila | null>;
-  delete(llave: Fila): Promise<Fila | null>;
-};
-
-/** Una ruta del API que es una entidad del contrato: su nombre en el módulo y su clave primaria. */
-export type RutaEntidad = { entidad: string; pk: string };
-
-/** Lo que el front tiene del API: el manifiesto y los clientes de los módulos. */
-export type EstadoControllers = {
-  api: string;
-  manifiesto: Manifiesto;
-  dominio: Cliente;
-  identidad: ClienteIdentidad | null;
-  rutas: Map<string, RutaEntidad>;
-};
 
 /** El estado ya cargado (uno por API). */
 let estado: EstadoControllers | null = null;
 /** La carga en curso (no se cargan dos veces). */
 let cargando: Promise<EstadoControllers> | null = null;
-
-/** El módulo que sirve el API: su `crear` es el del `.d.ts` del módulo. */
-type ModuloServido = { crear(config: ConfigCliente): Cliente };
-type ModuloIdentidad = { crear(config: ConfigCliente): ClienteIdentidad };
 
 /**
  * Carga (o reutiliza) el manifiesto y los módulos del API: el núcleo primero (una sola copia) y después el módulo de
