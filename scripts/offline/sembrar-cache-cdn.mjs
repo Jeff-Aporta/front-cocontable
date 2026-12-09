@@ -1,30 +1,35 @@
 // @contexto agents/specs/foundation/10-plataforma.md
-// sembrar-cache-cdn.mjs — siembra la caché HTTP de Deno con los módulos del kit (is-webcomponents) desde el
-// CHECKOUT LOCAL del kit, para que `deno check`/`deno task check` funcione SIN RED (el túnel del VPS a
-// jsDelivr y a raw.githubusercontent.com devuelve 403 y el check muere antes de tipar).
+// sembrar-cache-cdn.mjs — siembra la caché HTTP de Deno con los módulos que la app consume del CDN y del API,
+// para que `deno check`/`deno task check` funcione SIN RED (en el VPS el túnel a jsDelivr, a raw.githubusercontent.com
+// y a api-cocontable.jeffaporta.workers.dev devuelve 403 y el check muere antes de tipar).
 //
-// POR QUÉ EXISTE: el estándar de tipado fuerte (agents/specs/TIPADO-FUERTE.md) exige 0 errores del check de
-// tipos, pero con la red caída `deno check` muere al resolver el import del CDN y el medidor de tipado
-// (`check-tipado.mjs`) marca `err=1` sin un solo error de TypeScript. Este script deja el cache listo.
+// POR QUÉ EXISTE: el estándar de tipado fuerte (agents/specs/TIPADO-FUERTE.md) exige 0 errores del check de tipos,
+// pero con la red caída `deno check` muere al resolver el import y el medidor de tipado (`check-tipado.mjs`) marca
+// `err=1` sin un solo error de TypeScript. Este script deja el cache listo.
 //
-// CÓMO FUNCIONA: Deno guarda cada módulo remoto en `${DENO_DIR}/remote/<host>/<sha256(ruta de la URL)>` y el
-// fichero lleva al final el rastro `// denoCacheMetadata={...}` con las cabeceras y la hora. Con ese rastro
+// CÓMO FUNCIONA: Deno guarda cada módulo remoto en `${DENO_DIR}/remote/<esquema>/<host>/<sha256(ruta de la URL)>`
+// y el fichero lleva al final el rastro `// denoCacheMetadata={...}` con las cabeceras y la hora. Con ese rastro
 // Deno usa el fichero sin pedir nada por la red. Aquí se escribe ese mismo formato con las cabeceras del CDN
 // (`cache-control: public, max-age=31536000, immutable`), así que el módulo queda cacheado un año.
+// OJO: el rastro va SIN salto de línea final (así lo escribe Deno); con el salto de más, Deno ignora la entrada.
 //
-// Recorre el GRAFO de imports del repo (ficheros propios + alias del import map de `deno.json` + imports
-// relativos dentro del propio kit) y siembra cada módulo del kit que aparece, con los bytes EXACTOS del SHA
-// pineado, leídos del checkout local del kit (`git show <sha>:<ruta>`).
+// DE DÓNDE SACAN LOS MÓDULOS (todo desde el checkout local, sin red):
+//   · El KIT (`is-webcomponents`): se leen del checkout local con `git show <sha>:<ruta>` — los bytes EXACTOS del
+//     SHA pineado en `deno.json`. Se recorre el GRAFO de imports (ficheros propios + alias del import map +
+//     imports relativos dentro del propio kit).
+//   · El API (`api-cocontable`): los `.d.ts` que sirve el Worker salen del artefacto `public-controllers.gen.json`
+//     del checkout del API (los mismos bytes que publica el Worker, con su hash en el nombre).
 //
 // USO:
-//   deno run -A scripts/offline/sembrar-cache-cdn.mjs [--kit=<ruta>] [--repo=<dueño/nombre>] [--dry-run]
+//   deno run -A scripts/offline/sembrar-cache-cdn.mjs [--raiz=<repo>] [--kit=<ruta>] [--api=<ruta>] [--repo=<dueño/nombre>]
+//                                                   [--dry-run]
 //   node scripts/offline/sembrar-cache-cdn.mjs --kit=/root/work/transversales/iswc-full/base/is-webcomponents
 //
-// RUTAS: el checkout del kit en el VPS es `/root/work/transversales/iswc-full/base/is-webcomponents`; en el PC,
-// `D:/VPS/transversales/iswc-full/base/is-webcomponents`. Se puede forzar con `--kit=` o con `KIT_REPO=`.
+// RUTAS: el checkout del kit en el VPS es `/root/work/transversales/iswc-full/base/is-webcomponents`; el del API,
+// `/root/work/projs/cocontable/api-cocontable`. Se pueden forzar con `--kit=`/`--api=` o con `KIT_REPO=`/`API_REPO=`.
 //
-// QUÉ HACE SI FALLA: si el SHA pedido no está en el checkout local del kit, el módulo se avisa como «no está»
-// (no se inventa contenido) y el script sale con código 1; el check seguirá pidiendo red para ese módulo.
+// QUÉ HACE SI FALLA: si el SHA pedido no está en el checkout local del kit, el módulo se avisa como «no está» (no se
+// inventa contenido) y el script sale con código 1; el check seguirá pidiendo red para ese módulo.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -42,9 +47,13 @@ const flag = (n) => args.includes(n);
 const KIT_POR_DEFECTO = platform() === 'win32'
   ? 'D:/VPS/transversales/iswc-full/base/is-webcomponents'
   : '/root/work/transversales/iswc-full/base/is-webcomponents';
+const API_POR_DEFECTO = platform() === 'win32'
+  ? 'D:/VPS/projs/cocontable/api-cocontable'
+  : '/root/work/projs/cocontable/api-cocontable';
 const KIT = resolve(op('--kit', process.env.KIT_REPO ?? KIT_POR_DEFECTO));
+const API = resolve(op('--api', process.env.API_REPO ?? API_POR_DEFECTO));
 const REPO = op('--repo', 'Jeff-Aporta/is-webcomponents');
-const RAIZ = resolve(import.meta.dirname, '..', '..');
+const RAIZ = resolve(op('--raiz', process.cwd()));
 const DENO_DIR = process.env.DENO_DIR ?? join(homedir(), '.cache', 'deno');
 const SECO = flag('--dry-run');
 
@@ -97,7 +106,6 @@ function rutaCache(url) {
   return join(DENO_DIR, 'remote', u.protocol.replace(':', ''), u.host, hash);
 }
 
-/** URL del kit → (sha, ruta dentro del repo del kit). */
 const RE_KIT = new RegExp(`^https://(?:cdn\\.jsdelivr\\.net/gh|raw\\.githubusercontent\\.com)/${REPO}[@/]([0-9a-f]{40})/(.+)$`);
 /** @param {string} sha @param {string} rel */
 function delKit(sha, rel) {
@@ -108,22 +116,56 @@ function delKit(sha, rel) {
   }
 }
 
+let sembrados = 0;
+let ya = 0;
+/** @type {string[]} */
+const faltan = [];
+
+/**
+ * Escribe un módulo en la caché de Deno (cuerpo + el rastro que Deno usa para no volver a pedirlo).
+ * @param {string} url @param {Buffer | string} cuerpo
+ */
+function sembrar(url, cuerpo) {
+  const destino = rutaCache(url);
+  const ahora = Math.floor(Date.now() / 1000);
+  const meta = {
+    headers: {
+      'content-type': url.endsWith('.ts') ? 'text/typescript' : url.endsWith('.css') ? 'text/css' : 'text/javascript',
+      'cache-control': 'public, max-age=31536000, immutable',
+      date: new Date(ahora * 1000).toUTCString(),
+    },
+    url,
+    time: ahora,
+  };
+  const contenido = `${cuerpo.toString('utf8')}\n// denoCacheMetadata=${JSON.stringify(meta)}`;
+  if (SECO) {
+    console.log(`[dry-run] ${url}`);
+    return;
+  }
+  if (existsSync(destino) && readFileSync(destino, 'utf8') === contenido) {
+    ya++;
+    return;
+  }
+  mkdirSync(dirname(destino), { recursive: true });
+  writeFileSync(destino, contenido);
+  sembrados++;
+  console.log(`[sembrar-cache-cdn] ${url}`);
+}
+
+// 1) El KIT: grafo de imports del repo, leídos del checkout local con los bytes del SHA pineado.
 if (!existsSync(join(KIT, '.git'))) {
   console.error(`[sembrar-cache-cdn] no hay checkout del kit en ${KIT} (usa --kit= o KIT_REPO=)`);
   process.exit(2);
 }
-
-/** @type {Map<string, {sha: string, rel: string, cuerpo: Buffer | null}>} */
+/** @type {Map<string, {sha: string, rel: string}>} */
 const modulos = new Map();
 /** @type {string[]} */
 const cola = [];
 /** @type {Set<string>} */
 const vistos = new Set();
-
 for (const f of ficheros(RAIZ, [])) {
   if (statSync(f).size > 4e6) continue;
-  const texto = readFileSync(f, 'utf8');
-  for (const esp of importsDe(texto)) {
+  for (const esp of importsDe(readFileSync(f, 'utf8'))) {
     const url = resolver(esp, '');
     if (url && !vistos.has(url)) {
       vistos.add(url);
@@ -131,50 +173,20 @@ for (const f of ficheros(RAIZ, [])) {
     }
   }
 }
-
-let sembrados = 0;
-let ya = 0;
-/** @type {string[]} */
-const faltan = [];
 while (cola.length) {
   const url = /** @type {string} */ (cola.shift());
   const info = RE_KIT.exec(url);
   if (!info) continue;
   const sha = info[1];
   const rel = info[2];
-  const destino = rutaCache(url);
   if (modulos.has(url)) continue;
+  modulos.set(url, { sha, rel });
   const cuerpo = delKit(sha, rel);
-  modulos.set(url, { sha, rel, cuerpo });
   if (!cuerpo) {
     faltan.push(`${rel} (sha ${sha.slice(0, 8)})`);
     continue;
   }
-  const ahora = Math.floor(Date.now() / 1000);
-  const meta = {
-    headers: {
-      'content-type': rel.endsWith('.ts') ? 'text/typescript' : rel.endsWith('.css') ? 'text/css' : 'text/javascript',
-      'cache-control': 'public, max-age=31536000, immutable',
-      date: new Date(ahora * 1000).toUTCString(),
-    },
-    url,
-    time: ahora,
-  };
-  // OJO: el rastro va SIN salto de línea final (así lo escribe Deno). Con el salto de más, Deno ignora la
-  // entrada y vuelve a pedir el módulo por la red (el túnel del VPS a jsDelivr devuelve 403).
-  const contenido = `${cuerpo.toString('utf8')}\n// denoCacheMetadata=${JSON.stringify(meta)}`;
-  if (SECO) {
-    console.log(`[dry-run] ${rel}`);
-  } else {
-    if (existsSync(destino) && readFileSync(destino, 'utf8') === contenido) {
-      ya++;
-    } else {
-      mkdirSync(dirname(destino), { recursive: true });
-      writeFileSync(destino, contenido);
-      sembrados++;
-      console.log(`[sembrar-cache-cdn] ${rel}`);
-    }
-  }
+  sembrar(url, cuerpo);
   // El módulo sembrado puede importar otros (chunks, etc.): se siguen.
   for (const esp of importsDe(cuerpo.toString('utf8'))) {
     const siguiente = resolver(esp, url);
@@ -183,6 +195,29 @@ while (cola.length) {
       cola.push(siguiente);
     }
   }
+}
+
+// 2) El API: los `.d.ts` que sirve el Worker salen del artefacto del checkout del API.
+const artefacto = join(API, 'public-controllers.gen.json');
+if (existsSync(artefacto)) {
+  const gen = JSON.parse(readFileSync(artefacto, 'utf8'));
+  const base = basePublicControllers();
+  if (base) {
+    for (const [clave, contenido] of Object.entries(gen.archivos ?? {})) {
+      sembrar(`${base}${clave}`, contenido);
+    }
+  }
+}
+
+/** La URL base donde el API publica los artefactos (sale del import map de la app). */
+function basePublicControllers() {
+  for (const [alias, destino] of Object.entries(denoJson.imports ?? {})) {
+    if (!alias.startsWith('@cocontable/')) continue;
+    if (!destino.startsWith('http')) continue;
+    const corte = destino.lastIndexOf('/');
+    return destino.slice(0, corte + 1);
+  }
+  return null;
 }
 
 console.log(
