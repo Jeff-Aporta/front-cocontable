@@ -9,7 +9,7 @@
  * El detector es el del front (`scripts/gate/detectar-vendor-controllers.mjs`), sin dependencias: el mismo que corre
  * `deno task test:vendor` y el pre-push.
  */
-import { definirPruebas } from '../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@iswc/pruebas';
 import { detectarVendor } from '../../scripts/gate/detectar-vendor-controllers.mjs';
 
 /** La raíz del front (donde vive el código que se revisa). */

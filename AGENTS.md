@@ -23,10 +23,10 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 - [README](agents/specs/foundation/README.md) — Índice de las specs fundación normativas de CoContable: el tema de cada archivo y su prioridad de redacción.
 - [_BRIEF](agents/specs/foundation/_BRIEF.md) — Brief de redacción de las specs fundación: formato, prioridad (WHAT > HOW WEAK > HOW STRONG) e IDs de requisito.
 - [README](agents/specs/iswc/README.md) — Skills operativas del kit iswc-base para esta app (componente, demo, vista, pin) y la copia de la skill general con el catálogo del kit.
-- [actualizar-pin](agents/specs/iswc/actualizar-pin.md) — Subir el kit iswc-base a otro SHA en una app ISWC (pin congelado + vendor + gate). Úsala para alinear la app con la última versión del kit, periódicamente.
+- [actualizar-pin](agents/specs/iswc/actualizar-pin.md) — Subir el kit iswc-base a otro SHA en una app ISWC (pin congelado + CDN + gate). Úsala para alinear la app con la última versión del kit, periódicamente.
 - [demo-componente](agents/specs/iswc/demo-componente.md) — Escribir el playground .json (iswc-preview/v1) y registrar un componente en la galería de la app. Úsala al crear un componente o al cambiar su API pública.
 - [PROMPT](agents/specs/iswc/kit/PROMPT.md) — Prompt de sistema para los agentes que trabajan con ISWC: las reglas del stack.
-- [SKILL](agents/specs/iswc/kit/SKILL.md) — Obliga a reusar el kit iswc-* (Jeff-Aporta/is-webcomponents) al fundar o extender apps de web components sin framework. Usar cuando hay CDN loader.min.mjs / is-base / palettes, tags iswc-button iswc-dialog iswc-data-grid iswc-chart iswc-icon, APIs IswcUi / md-hydrate / response-cache, apps tipo frontend-webcomponents / tk-*, migraciones desde React/MUI/Svelte, o cuando se pueda reinventar UI del catálogo.
+- [SKILL](agents/specs/iswc/kit/SKILL.md) — La skill general del kit iswc-base: cómo se construye una app con web components y qué reglas son obligatorias.
 - [catalog](agents/specs/iswc/kit/catalog.md) — Índice de TODOS los componentes iswc-* del kit: qué existe antes de crear uno nuevo.
 - [reference](agents/specs/iswc/kit/reference.md) — Mapa intención → componente del kit: qué tag usar para cada necesidad.
 - [build](agents/specs/iswc/kit/tools/build.md) — Cómo se funda una app ISWC nueva o se extiende una existente: el comando `/iswc-base:build`.
@@ -53,7 +53,7 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 - [coco-catalogo](src/js/components/coco/coco-catalogo.md) — Pantalla de cualquier catálogo: barra con búsqueda, exportar y crear, tabla y ficha por pestañas.
 - [coco-ficha](src/js/components/coco/coco-ficha.md) — Formulario declarativo en un drawer con pestañas (derecha en tablet y escritorio, abajo en el celular); devuelve los valores al guardar.
 - [coco-tabla](src/js/components/coco/coco-tabla.md) — Tabla de datos sobre la grilla del kit, con columnas declarativas y aviso de la fila elegida.
-- [README](src/vendor/iswc-base/kit-local/README.md) — Copias de trabajo de los componentes del kit que hay que ajustar, para iterar sin publicar el kit en cada cambio.
+- [README](tests/e2e/README.md) — Pruebas que abren la app en un navegador real (Stagehand + Playwright) contra el servidor estático
 - [README](view/ajustes/README.md) — La configuración de la cuenta: empresas y equipo, agentes de IA con su bitácora, y apariencia (tema y paleta).
 - [coco-ajustes](view/ajustes/components/coco-ajustes.md) — Configuración de la cuenta: empresas y equipo, agentes de IA con su bitácora, y apariencia (tema y paleta).
 - [README](view/cartera/README.md) — La cartera por cobrar o por pagar: búsqueda por nombre, totales (total, abonado, saldo, en mora), documentos pendientes, historial de abonos y registro de un abono.
@@ -71,12 +71,11 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 
 ## Documentación
 
-- [CLAUDE](CLAUDE.md) — Contrato completo en `AGENTS.md`. Recetas en `agents/skills/front-cocontable/SKILL.md`.
 - [README](README.md) — Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera para Colombia.
 
 ## Excepciones
 
-- `scripts/` no se mueve: scripts/ es el pipeline del producto (build, gate, gen, vendor, perf, kit-local, offline): sus rutas son contrato con las tareas de deno.json y con el despliegue
+- `scripts/` no se mueve: scripts/ es el pipeline del producto (build, gate, gen, kit-docs, perf, offline): sus rutas son contrato con las tareas de deno.json y con el despliegue
 
 <!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
 
@@ -136,7 +135,9 @@ dist/cdn/                   build (se versiona: es lo que sirve GitHub Pages)
 deno install                 # dependencias
 deno task build              # íconos + SCSS + dist/cdn (si `icons` se cuelga: deno task build:scss && deno run -A src/utils/build.ts)
 deno task serve              # http://127.0.0.1:8422/   (usa el API local: `deno task dev` en api-cocontable → :8421)
-deno task check              # tipos
+deno task check              # tipos (src/js, view, tests, scripts)
+deno task pin                # inventario del pin del kit (un solo SHA de 40 hex)
+deno task docs:kit           # refresca la copia de la documentación del kit (agents/specs/iswc/kit/)
 deno task fichas             # .md, .json y galería de los componentes de scripts/gen/fichas.json
 deno task test:all           # gate
 deno task test:vendor        # detector: el front no vendoriza controllers de DER (tambien en el gate)

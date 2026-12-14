@@ -19,9 +19,9 @@ Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera par
 | `deno task build` | deno task icons ; deno task build:scss && deno run -A src/utils/build.ts |
 | `deno task dev` | deno run -A src/utils/build.ts --watch |
 | `deno task serve` | deno run -A jsr:@std/http@1/file-server -p 8422 --host 127.0.0.1 |
-| `deno task check` | deno check src/js/ view/ |
-| `deno task pin` | deno run -A src/vendor/iswc-base/tools/pin-update.mjs --repo=Jeff-Aporta/is-webcomponents  |
-| `deno task vendor:ISWC` | deno run -A scripts/vendor/vendor-iswc-tools.mjs |
+| `deno task check` | deno check src/js/ view/ tests/ scripts/ |
+| `deno task pin` | deno run -A @iswc/pin-update --repo=Jeff-Aporta/is-webcomponents  |
+| `deno task docs:kit` | deno run -A scripts/kit-docs/refresh-kit-docs.mjs |
 | `deno task test` | deno task build && deno run -A scripts/gate/test-health.mjs |
 | `deno task test:health` | deno run -A scripts/gate/test-health.mjs |
 | `deno task test:e2e` | deno run -A scripts/gate/e2e/run.ts |

@@ -6,7 +6,7 @@
 //   deno task test:health [--solo=a,b] [--categoria=what|how] [--sin-cooldown]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { codigoSalida, correrCarpeta, opcionesDeArgv, resumirReporte } from '../../src/vendor/iswc-base/tools/pruebas.ts';
+import { codigoSalida, correrCarpeta, opcionesDeArgv, resumirReporte } from '@iswc/pruebas';
 
 const raiz = Deno.cwd();
 // Cada archivo en su proceso: varios instalan DOM, localStorage o fetch globales.
@@ -14,7 +14,9 @@ const reporte = await correrCarpeta({
   carpeta: join(raiz, 'tests'),
   excluir: ['e2e'],
   raiz,
-  aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check'] },
+  // El hijo hereda el mapa de imports del proceso (`--config deno.json`): sin el, el modulo remoto del kit
+  // (`@iswc/pruebas`) no resuelve `zod` ("Import zod not a dependency").
+  aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check', '--config', join(raiz, 'deno.json')] },
   ...opcionesDeArgv(),
 });
 console.log(resumirReporte(reporte));

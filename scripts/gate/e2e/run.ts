@@ -8,7 +8,7 @@
  * Sin archivos e2e todavía: verde con total 0 (la app recién creada no trae pruebas).
  */
 import { join } from 'node:path';
-import { archivosDePrueba, codigoSalida, correrPruebas, opcionesDeArgv, resumirReporte } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { archivosDePrueba, codigoSalida, correrPruebas, opcionesDeArgv, resumirReporte } from '@iswc/pruebas';
 import { asegurarServidor } from './servidor.ts';
 
 const raiz = Deno.cwd();
@@ -19,7 +19,9 @@ const servidor = await asegurarServidor(raiz);
 Deno.env.set('E2E_BASE_URL', servidor.base);
 let codigo = 1;
 try {
-  const reporte = await correrPruebas({ archivos, raiz, aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check'] }, ...opcionesDeArgv() });
+  // El hijo hereda el mapa de imports del proceso (`--config deno.json`): sin el, el modulo remoto del kit
+  // (`@iswc/pruebas`) no resuelve `zod` ("Import zod not a dependency").
+  const reporte = await correrPruebas({ archivos, raiz, aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check', '--config', join(raiz, 'deno.json')] }, ...opcionesDeArgv() });
   console.log(resumirReporte(reporte));
   codigo = codigoSalida(reporte);
 } finally {

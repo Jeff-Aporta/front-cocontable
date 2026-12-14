@@ -13,7 +13,7 @@
  * Si el API local no responde, la prueba que lo necesita se salta con motivo; la del shell
  * (y su tira) se hace igual.
  */
-import { definirPruebas } from '../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@iswc/pruebas';
 import { abrir, enSombra } from '../../scripts/gate/e2e/harness.ts';
 import type { Sesion } from './schemas.ts';
 

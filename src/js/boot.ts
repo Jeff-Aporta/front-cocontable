@@ -12,7 +12,7 @@
  * las migró en este navegador; no escribe nada (la migración es de `core/app-init.ts`).
  *
  * También deja la lista de tags del arranque en `globalThis.__COCO_TAGS__`: el script de arranque (módulo) la
- * usa para pedir al loader el LOTE del kit y el bundle de la app, sin esperar a ningún módulo extra (los dos ya
+ * usa para pedir al loader los tags del kit (los enruta cada LIB) y el bundle de la app, sin esperar a ningún módulo extra (el bundle ya
  * vienen precargados por el HTML).
  */
 import { KIT_TAGS, tagsArranque } from './kit-tags.js';
@@ -60,6 +60,6 @@ import type { Estado } from './consts/aplicacion/schemas.js';
   raiz.classList.toggle('theme-dark', tema === 'dark');
   raiz.classList.toggle('theme-light', tema === 'light');
   raiz.dataset.palette = texto(q.palette) || texto(cfg.palette) || leer('iswc-palette') || raiz.dataset.palette || 'delfin';
-  // Tags del arranque: el script de arranque los pide al loader (el lote del kit y el bundle de la app).
+  // Tags del arranque: el script de arranque los pide al loader (los tags del kit y el bundle de la app).
   globalThis.__COCO_TAGS__ = { kit: [...KIT_TAGS], app: tagsArranque() };
 })();
