@@ -39,6 +39,8 @@ con el kit iswc-base (`iswc-*`) y componentes propios `coco-*`.
 - [HS-PLAT-05] Pin único: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/loader.min.mjs` (`src/js/iswc.ts`), el mismo SHA en el alias `@jeff-aporta/iswc-base/` de `deno.json` y del import map de cada HTML. Prohibido `@main`, `@latest`, SHA corto, GitHub Pages o ramas en raw. `deno task pin` audita; `--nuevo=<sha40|ultimo>` actualiza tras verificar en jsDelivr. El grafo del kit (`deps.json`) NO se vendoriza: el build lo baja del CDN del pin. Las herramientas del kit (pruebas, cooldown, sync, pines) tampoco: se consumen por CDN con el alias `@iswc/*` de `deno.json`, al MISMO SHA.
 - [HS-PLAT-06] Arranque de cada HTML: `boot.js` (tema y, además, la lista de tags en `globalThis.__COCO_TAGS__`) → `styles/app.css` → bloque `iswc:precarga` (lo escribe el build: import map con el alias y `zod` del pin, `modulepreload` del BUNDLE y del cierre del core que la app importa (los tags del kit que viven en una LIB los enruta el loader), `is-base.min.css` y `palettes.min.css` sin bloquear, loader del kit `.min.mjs` y `cocoLoader.min.mjs`) → `L.load(...KIT_TAGS, ...tagsArranque())` (el BUNDLE sale precargado; los tags del kit los enruta el loader de su LIB) → `data-app-ready`.
 
+- [HS-PLAT-07] Los controllers de cliente (las entidades del contrato) NO se definen ni se copian en el front: se cargan del API con `GET {api}/public-controllers` (manifiesto, núcleo `core.<hash>.js` y un módulo por plugin). El front importa esos módulos ES por su URL y arma los clientes con `crear({ baseUrl, token, headers })`; el token de sesión y la empresa activa los pone el front. Los tipos son los `.d.ts` que sirve el API (`@cocontable/dominio`, `@cocontable/identity` en el import map), no una copia. El detector de vendor (`deno task test:vendor`) corre en el gate (`tests/gobernanza/vendor-controllers.test.ts`): no hay copia de DER, ni cliente de DER vendorizado, ni import directo de DER, ni un `*.schemas.ts` que redeclare entidades del contrato.
+
 ## 5. Casos borde y errores
 
 - [W-PLAT-09] Loader del kit ausente (CDN caído): el registrador lanza un error claro y el watchdog revela la página.
@@ -51,6 +53,7 @@ con el kit iswc-base (`iswc-*`) y componentes propios `coco-*`.
 - [W-PLAT-13] Un solo SHA de 40 hex del kit en todo HTML/TS y cero referencias mutables (`deno task pin` en exit 0).
 - [W-PLAT-14] E2E: la página arranca sin errores de consola y queda marcada como lista.
 - [W-PLAT-15] Medición de la carga en frío con `scripts/perf/medir-carga.ts` (Edge headless, el navegador del kit): peticiones, bytes y ms hasta definir cada tag. Los datos crudos quedan en `.tmp/medidas/`.
+- [W-PLAT-16] El front no vendoriza los controllers de DER: el detector de vendor sale limpio (`deno task test:vendor`, también en el gate).
 
 ## 7. Notas
 
