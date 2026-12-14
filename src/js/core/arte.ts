@@ -1,6 +1,6 @@
 // @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
- * arte.ts — ilustraciones caribeñas de la app (assets/arte/*.svg) como variables CSS `--coco-arte-<nombre>`.
+ * arte.ts — ilustraciones caribeñas de la app (src/assets/arte/*.svg) como variables CSS `--coco-arte-<nombre>`.
  *
  * Se declaran en `:root` con URL ABSOLUTA (resuelta contra la página) para que las hojas de los shadow roots las usen
  * con `background-image: var(--coco-arte-isla)` sin depender de rutas relativas. El arte es decorativo: va siempre
@@ -12,7 +12,7 @@ import { ARTE } from '../consts/arte/schemas.js';
 /** Declara las variables del arte en `:root` (idempotente). */
 export function declararArte(raiz: HTMLElement = document.documentElement): void {
   for (const nombre of ARTE) {
-    const url = new URL(`./assets/arte/${nombre}.svg`, document.baseURI).href;
+    const url = new URL(`./src/assets/arte/${nombre}.svg`, document.baseURI).href;
     raiz.style.setProperty(`--coco-arte-${nombre}`, `url("${url}")`);
   }
 }

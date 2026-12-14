@@ -141,7 +141,7 @@ class CocoApp extends Componente<CocoAppProps> {
 
   protected override pintar(root: ShadowRoot, props: CocoAppProps): void {
     if (!this.#listo) {
-      root.append(html`<div class="cargando"><img src="./assets/brand/isotipo.svg" alt="" width="72" height="72"><p>Abriendo CoContable…</p></div>`);
+      root.append(html`<div class="cargando"><img src="./src/assets/brand/isotipo.svg" alt="" width="72" height="72"><p>Abriendo CoContable…</p></div>`);
       return;
     }
     const dos = props.paneles.length > 1;
@@ -149,7 +149,7 @@ class CocoApp extends Componente<CocoAppProps> {
       <aside class="lateral" part="lateral" ?data-colapsado=${props.colapsado}>
         <header class="marca">
           <button class="icono hamburguesa" type="button" title=${props.colapsado ? 'Abrir el menú' : 'Colapsar el menú'} aria-expanded=${props.colapsado ? 'false' : 'true'} onclick=${() => this.#cambiar({ colapsado: !props.colapsado })}><iswc-icon icon="mdi:menu"></iswc-icon></button>
-          <img class="logo" src="./assets/brand/isotipo.svg" alt="" width="34" height="34">
+          <img class="logo" src="./src/assets/brand/isotipo.svg" alt="" width="34" height="34">
           <strong class="nombre texto"><span class="co">Co</span>Contable</strong>
         </header>
         <nav class="nav" aria-label="Módulos">${this.#menu(props)}</nav>

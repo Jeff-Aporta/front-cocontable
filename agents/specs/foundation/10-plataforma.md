@@ -54,9 +54,10 @@ con el kit iswc-base (`iswc-*`) y componentes propios `coco-*`.
 - [W-PLAT-14] E2E: la página arranca sin errores de consola y queda marcada como lista.
 - [W-PLAT-15] Medición de la carga en frío con `scripts/perf/medir-carga.ts` (Edge headless, el navegador del kit): peticiones, bytes y ms hasta definir cada tag. Los datos crudos quedan en `.tmp/medidas/`.
 - [W-PLAT-16] El front no vendoriza los controllers de DER: el detector de vendor sale limpio (`deno task test:vendor`, también en el gate).
+- [W-PLAT-17] Los assets de la app (arte, marca e iconos) están en `src/assets/` y las rutas publicadas (el HTML y el arranque) lo dicen: no hay `assets/` en la raíz (`tests/estructura`).
 
 ## 7. Notas
 
 La carga en frío se mide, no se estima: `scripts/perf/medir-carga.ts` sirve la app con `deno task serve` y
 mide con Edge headless las peticiones, los bytes y el ms hasta que cada tag queda definido. Con el BUNDLE y las LIBs del kit: 64 peticiones (11 al kit) y el arranque con 12 `modulepreload`.
-Lo que queda fuera del arranque son los iconos (uno por SVG, los carga `<iswc-icon>` desde `assets/iconify/`).
+Lo que queda fuera del arranque son los iconos (uno por SVG, los carga `<iswc-icon>` desde `src/assets/iconify/`; `deno.json` → `iswc.host` es la base publicada de esa carpeta: `https://jeff-aporta.github.io/front-cocontable/src/`).

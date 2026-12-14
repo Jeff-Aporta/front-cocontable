@@ -90,8 +90,8 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 
 ```
 index.html                  shell <coco-app>; metas cocontable-api (producción) y cocontable-api-local (desarrollo)
-assets/brand/               el coco: isotipo.svg, logo-horizontal.svg
-assets/dl.js                íconos (los literales se barren solos; los que pinta el kit van en `extra`)
+src/assets/brand/         el coco: isotipo.svg, logo-horizontal.svg
+src/assets/dl.js          íconos (los literales se barren solos; los que pinta el kit van en `extra`)
 src/js/app/                  bundle de la app (un módulo con todos los componentes y vistas): la entrada del build
 src/js/core/
   api.ts                    sesión, empresa activa (cabecera X-Empresa), preferencias y las llamadas: las ENTIDADES

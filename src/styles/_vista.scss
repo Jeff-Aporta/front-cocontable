@@ -47,7 +47,7 @@
   align-items: start;
 }
 
-/// Adorno caribeño: arte de `assets/arte/` (variables `--coco-arte-<nombre>`, ver src/js/core/arte.ts) en un
+/// Adorno caribeño: arte de `src/assets/arte/` (variables `--coco-arte-<nombre>`, ver src/js/core/arte.ts) en un
 /// pseudo-elemento. Es decoración pura: sin clics ni foco (pointer-events: none), detrás del contenido (z-index 0) y
 /// oculto en el celular (≤ 720 px, por espacio) y al imprimir.
 ///   .bloque { @include v.adorno(hamaca, 9rem, $abajo: 0.5rem, $derecha: 0.75rem); }
