@@ -47,6 +47,7 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 ## Subproyectos
 
 - [010-Que-es](docs/010-General/010-Que-es.md) — Qué es front-cocontable
+- [010-Mapa-de-vistas.md](docs/020-Vistas/010-Mapa-de-vistas.md) — Las pantallas del front en un diagrama (SVG y PNG).
 - [README](docs/README.md) — front-cocontable · Documentación
 - [coco-acceso](src/js/components/coco/coco-acceso.md) — Diálogo para iniciar sesión o crear la cuenta contra el API de CoContable.
 - [coco-app](src/js/components/coco/coco-app.md) — Shell de CoContable sin barra superior: panel izquierdo con marca, módulos y usuario, y un área de trabajo divisible en dos vistas.

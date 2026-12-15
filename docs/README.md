@@ -18,6 +18,7 @@ Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera par
 | Sección | Qué contiene |
 |---|---|
 | [010-General](010-General/) | 1 documento(s) |
+| [020-Vistas](020-Vistas/) | 1 documento(s) |
 | [999-Adjuntos](999-Adjuntos/) | 0 documento(s) |
 
 ## Documentos
@@ -25,6 +26,7 @@ Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera par
 | Documento | Para qué sirve |
 |---|---|
 | [010-General/010-Que-es.md](010-General/010-Que-es.md) | Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera para Colombia. Web components vanilla sobre [iswc-base](https://github.com/Jeff-Aporta/is-webcomponents), sin framework.… |
+| [020-Vistas/010-Mapa-de-vistas.md](020-Vistas/010-Mapa-de-vistas.md) | Las pantallas del front en un diagrama (SVG y PNG). |
 
 ## También en la raíz del repo
 
