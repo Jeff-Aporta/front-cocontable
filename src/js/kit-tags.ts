@@ -9,6 +9,7 @@
  *   SHELL_CRITICO → los de KIT_TAGS del primer pintado: su cierre se precarga desde el HTML (modulepreload).
  *   APP_TAGS   → componentes transversales → `dist/cdn/js/components/coco/<tag>.min.mjs`.
  *   VIEW_TAGS  → componentes de cada vista → `dist/cdn/view/<vista>/components/<tag>.min.mjs`.
+ *   TAG_GALERIA → la galería de la vista de demo → `dist/cdn/view/demo/components/coco-galeria.min.mjs`.
  *
  * APP_TAGS y la unión de VIEW_TAGS son disjuntos: una vista no importa componentes de otra; lo
  * compartido sube a APP_TAGS. Se publica en `dist/cdn/js/kit-tags.min.mjs` para los hosts.
@@ -54,9 +55,16 @@ export const VIEW_TAGS = {
   ajustes: ['coco-ajustes'],
 } as const satisfies Record<string, readonly `coco-${string}`[]>;
 
+/**
+ * El tag de la galería de componentes (la vista de demo): su módulo va suelto (`view/demo/components/`), no
+ * en el bundle de la app, y lo publica la página de la galería. Lo declara el plugin entre sus tags.
+ */
+export const TAG_GALERIA = 'coco-galeria';
+
 /** Carpeta publicada (relativa a `dist/cdn/`) de un componente propio; `null` si no es de la app. */
 export function rutaComponente(tag: string): string | null {
   if ((APP_TAGS as readonly string[]).includes(tag)) return `js/components/${PREFIJO}/`;
+  if (tag === TAG_GALERIA) return 'view/demo/components/';
   for (const [vista, tags] of Object.entries(VIEW_TAGS)) {
     if ((tags as readonly string[]).includes(tag)) return `view/${vista}/components/`;
   }

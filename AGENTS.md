@@ -20,6 +20,7 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 - [10-plataforma](agents/specs/foundation/10-plataforma.md) — Qué es CoContable, cómo arranca la página, las tareas de Deno, el build a dist/cdn/ y los pines del kit.
 - [20-componentes-y-vistas](agents/specs/foundation/20-componentes-y-vistas.md) — Cómo se define un componente coco-*, cómo se registra y cómo se define una vista con el catálogo del kit.
 - [70-pruebas-gate-y-sync](agents/specs/foundation/70-pruebas-gate-y-sync.md) — El sistema común de pruebas del kit, la batería test:all y el sync al entregable.
+- [80-plugin](agents/specs/foundation/80-plugin.md) — CoContable como plugin COMPLETO del ecosistema: el manifiesto que publica, sus tags, sus vistas, su layout, sus rutas y sus datos.
 - [README](agents/specs/foundation/README.md) — Índice de las specs fundación normativas de CoContable: el tema de cada archivo y su prioridad de redacción.
 - [_BRIEF](agents/specs/foundation/_BRIEF.md) — Brief de redacción de las specs fundación: formato, prioridad (WHAT > HOW WEAK > HOW STRONG) e IDs de requisito.
 - [README](agents/specs/iswc/README.md) — Skills operativas del kit iswc-base para esta app (componente, demo, vista, pin) y la copia de la skill general con el catálogo del kit.
@@ -104,7 +105,8 @@ src/js/core/
 src/js/base/                componente.ts (molde + html), controles.ts (selector, campo), zod.ts, props-registro.ts
 src/js/consts/              los contratos de la app, un `schemas.ts` por area: api/ (lo que llega del API y las
                             definiciones) · componentes/ (props) · controladores/ (el manifiesto de
-                            public-controllers) · demo/ · loader/ · tags/ · arte/ · aplicacion/
+                            public-controllers) · demo/ · loader/ · plugin/ (el manifiesto del plugin: vistas,
+                            layout, rutas y datos) · tags/ · arte/ · aplicacion/
 src/js/components/coco/     coco-app (shell) · coco-acceso · coco-tabla · coco-ficha · coco-catalogo
 view/<vista>/               una carpeta por vista: index.html (la vista sola) · README.md (alcance) · components/
 view/inicio/                inicio · ventas (factura, documentos) · cartera (cartera, caja) · informes · contabilidad · ajustes
@@ -112,6 +114,7 @@ view/demo/                  galería de componentes
 docs/                       documentación del repo: README.md (índice), index.html (visor), 010-General/, 999-Adjuntos/
 agents/                     material de los agentes: specs/ (el QUÉ) · runbooks/ (el CÓMO) · scripts/ (las herramientas) · skills/
 scripts/gen/fichas.*        genera el .md y el .json de cada componente y la galería (deno task fichas)
+src/utils/                  el build: build.ts (el conversor del kit) · plugin.ts (el descriptor del plugin)
 src/styles/                 _tokens, _mixins, _vista (patrones de pantalla), app.scss
 dist/cdn/                   build (se versiona: es lo que sirve GitHub Pages)
 ```
@@ -128,6 +131,7 @@ dist/cdn/                   build (se versiona: es lo que sirve GitHub Pages)
 8. Los valores que se muestran al digitar (totales de la factura, diferencia del comprobante) son guía: **los definitivos los calcula el API**.
 9. En plantillas `html`, un texto en atributo va como `attr=${valor}` (la base le pone comillas). Nada de `innerHTML` con datos.
 10. Hecho = `deno task build`, `deno task check` y `deno task test:all` en verde, y probado en el navegador contra el API.
+11. La app se publica como plugin: el build escribe `dist/cdn/plugin.json` (el manifiesto `iswc-plugin/v1`). Lo que declara salen de `src/js/consts/plugin/` (vistas, layout, rutas y datos): si nace, cambia o se quita una vista, el manifiesto cambia con ella y va en el commit.
 
 ## Comandos
 
@@ -135,7 +139,7 @@ dist/cdn/                   build (se versiona: es lo que sirve GitHub Pages)
 deno install                 # dependencias
 deno task build              # íconos + SCSS + dist/cdn (si `icons` se cuelga: deno task build:scss && deno run -A src/utils/build.ts)
 deno task serve              # http://127.0.0.1:8422/   (usa el API local: `deno task dev` en api-cocontable → :8421)
-deno task check              # tipos (src/js, view, tests, scripts)
+deno task check              # tipos (src/js, src/utils, view, tests, scripts)
 deno task pin                # inventario del pin del kit (un solo SHA de 40 hex)
 deno task docs:kit           # refresca la copia de la documentación del kit (agents/specs/iswc/kit/)
 deno task fichas             # .md, .json y galería de los componentes de scripts/gen/fichas.json
