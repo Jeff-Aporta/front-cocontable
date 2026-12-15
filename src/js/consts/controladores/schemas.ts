@@ -20,34 +20,16 @@ export const ZManifiesto = z.object({
 export type Manifiesto = z.infer<typeof ZManifiesto>;
 
 /** El controller de una entidad tal como lo sirve el API (la fila es la de esa entidad). */
-export type ControladorCrudo = {
-  list(): Promise<unknown[]>;
-  get(fila: unknown): Promise<unknown>;
-  post(fila: unknown): Promise<unknown>;
-  put(fila: unknown): Promise<unknown>;
-  delete(fila: unknown): Promise<unknown>;
-};
+export type ControladorCrudo = { list(): Promise<unknown[]>; get(fila: unknown): Promise<unknown>; post(fila: unknown): Promise<unknown>; put(fila: unknown): Promise<unknown>; delete(fila: unknown): Promise<unknown> };
 
 /** El controller de una entidad, con la fila validada como registro (el front no redeclara las entidades). */
-export type Controlador = {
-  list(): Promise<Fila[]>;
-  get(llave: Fila): Promise<Fila | null>;
-  post(fila: Fila): Promise<Fila>;
-  put(fila: Fila): Promise<Fila | null>;
-  delete(llave: Fila): Promise<Fila | null>;
-};
+export type Controlador = { list(): Promise<Fila[]>; get(llave: Fila): Promise<Fila | null>; post(fila: Fila): Promise<Fila>; put(fila: Fila): Promise<Fila | null>; delete(llave: Fila): Promise<Fila | null> };
 
 /** Una ruta del API que es una entidad del contrato: su nombre en el módulo y su clave primaria. */
 export type RutaEntidad = { entidad: string; pk: string };
 
 /** Lo que el front tiene del API: el manifiesto y los clientes de los módulos. */
-export type EstadoControllers = {
-  api: string;
-  manifiesto: Manifiesto;
-  dominio: Cliente;
-  identidad: ClienteIdentidad | null;
-  rutas: Map<string, RutaEntidad>;
-};
+export type EstadoControllers = { api: string; manifiesto: Manifiesto; dominio: Cliente; identidad: ClienteIdentidad | null; rutas: Map<string, RutaEntidad> };
 
 /** El módulo que sirve el API: su `crear` es el del `.d.ts` del módulo. */
 export type ModuloServido = { crear(config: ConfigCliente): Cliente };

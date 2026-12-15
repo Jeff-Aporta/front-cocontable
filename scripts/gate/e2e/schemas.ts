@@ -8,29 +8,16 @@
 import { z } from 'zod';
 
 /** El evento de consola del navegador (el CDP de Playwright: `params` trae el tipo y los argumentos). */
-export interface EventoConsola {
-  params?: Record<string, unknown>;
-}
+export type EventoConsola = { params?: Record<string, unknown> };
 
 /** La página del navegador con la que opera el harness (lo que el gate necesita: goto, evaluate y on). */
-export interface Pagina {
-  goto(url: string, o?: { waitUntil?: string }): Promise<unknown>;
-  evaluate<T, A>(fn: (a: A) => T, arg?: A): Promise<T>;
-  on(evento: string, fn: (m: EventoConsola) => void): void;
-  screenshot(o: { path: string; fullPage?: boolean }): Promise<unknown>;
-}
+export type Pagina = { goto(url: string, o?: { waitUntil?: string }): Promise<unknown>; evaluate<T, A>(fn: (a: A) => T, arg?: A): Promise<T>; on(evento: string, fn: (m: EventoConsola) => void): void; screenshot(o: { path: string; fullPage?: boolean }): Promise<unknown> };
 
 /** El servidor estático de la app para los e2e: su base y cómo apagarlo. */
-export interface Servidor {
-  base: string;
-  apagar: () => Promise<void>;
-}
+export type Servidor = { base: string; apagar: () => Promise<void> };
 
 /** El mensaje de consola que el harness recoge (el `type()` y el `text()` del evento). */
-export interface MensajeConsola {
-  type(): string;
-  text(): string;
-}
+export type MensajeConsola = { type(): string; text(): string };
 
 /** `dev-token.json`: las credenciales del modelo (las pone el dev; el repo solo trae el ejemplo). */
 export const DevTokenSchema = z.object({
@@ -58,12 +45,7 @@ export const BloqueSchema = z.object({
 export type Bloque = z.infer<typeof BloqueSchema>;
 
 /** Los parámetros que Stagehand pasa al modelo en cada llamada. */
-export interface ParamsGenerador {
-  systemPrompt?: string;
-  messages?: { role?: string; content?: unknown }[];
-  responseFormat?: { schema?: unknown };
-  temperature?: number;
-}
+export type ParamsGenerador = { systemPrompt?: string; messages?: { role?: string; content?: unknown }[]; responseFormat?: { schema?: unknown }; temperature?: number };
 
 /** La respuesta del modelo (lo que llega del API: la salida, el uso y los errores). */
 export const RespuestaMiniMaxSchema = z.object({

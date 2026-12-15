@@ -28,9 +28,14 @@ for (const par of [['BASE ', base], ['NUEVO', nuevo]]) {
   for (const p of arranque(j)) {
     raw += p.bytes;
     if (esKit(p)) {
-      nKit++; bKit += p.bytes; cable += p.bytes;
+      nKit++;
+      bKit += p.bytes;
+      cable += p.bytes;
     } else {
-      nApp++; const g = gzipLocal(p.url); bApp += g; cable += g;
+      nApp++;
+      const g = gzipLocal(p.url);
+      bApp += g;
+      cable += g;
     }
   }
   console.log(nombre + ' arranque: ' + (nKit + nApp) + ' ficheros (' + nKit + ' del kit + ' + nApp + ' de la app)');
