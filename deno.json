@@ -26,7 +26,7 @@
     "sloppy-imports"
   ],
   "imports": {
-    "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@f51e947e5f99c670cf7df6232b82a1cc1644d0ba/",
+    "@Jeff-Aporta/DER-diagramas/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@f51e947e5f99c670cf7df6232b82a1cc1644d0ba/",
     "@browserbasehq/stagehand": "npm:@browserbasehq/stagehand@4.1.0",
     "@cocontable/dominio": "https://api-cocontable.jeffaporta.workers.dev/api/public-controllers/dominio.de9e528dcd44ee40.d.ts",
     "@cocontable/identity": "https://api-cocontable.jeffaporta.workers.dev/api/public-controllers/identity.a13e3bd31103c7cb.d.ts",
