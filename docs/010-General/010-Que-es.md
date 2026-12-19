@@ -33,5 +33,5 @@ Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera par
 ## Qué manda
 
 - El estándar de estructura vive en el repo `dsh-homogenize` (`agents/specs/estandar-homogenizacion.md`): `docs/`, `agents/` y `AGENTS.md`.
-- [El índice de la documentación](../README.md).
+- [El índice de la documentación](../.md).
 - `AGENTS.md` (en la raíz): el índice maestro, sin huérfanos.

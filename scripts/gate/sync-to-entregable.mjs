@@ -37,7 +37,7 @@ export const CONFIG = {
     { desde: 'index.html', accion: 'replace' },
     // Las demos y los e2e de cada vista solo viven en el mirror.
     { desde: 'view', accion: 'replace', excluir: ['**/demo/**', '**/stagehand/**'] },
-    { desde: 'README.md', accion: 'replace' },
+    { desde: '.md', accion: 'replace' },
   ],
   bloqueados: ['.gitignore', 'node_modules/**', '.git/**', 'deno.json', 'deno.lock'],
   gate: { cmd: 'deno', args: ['run', '-A', 'scripts/gate/sync-protocolo.mjs'] },

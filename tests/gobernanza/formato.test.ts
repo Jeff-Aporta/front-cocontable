@@ -1,4 +1,4 @@
-// @contexto AGENTS.md · agents/scripts/README.md
+// @contexto AGENTS.md · agents/scripts/.md
 /**
  * formato.test.ts — guardián del FORMATO del código: las TRES reglas del autor (11-dic-2026) que son obligatorias
  * para todo el código del ecosistema.

@@ -35,7 +35,7 @@ function titulo(vista: string): string {
 
 /** La primera linea del README de la vista (lo que dice de si misma). */
 function descripcion(vista: string): string | undefined {
-  const archivo = `${VISTAS}/${vista}/README.md`;
+  const archivo = `${VISTAS}/${vista}/.md`;
   if (!existsSync(archivo)) return undefined;
   const primera = readFileSync(archivo, "utf8").split("\n").find((l) => l.trim() && !l.startsWith("#"));
   return primera?.trim();

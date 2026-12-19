@@ -9,20 +9,20 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 <!-- INICIO ÍNDICE GENERADO POR migrar-agents.mjs -->
 ## Runbooks
 
-- [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
+- [runbooks](agents/runbooks/.md) — Los runbooks (el CÓMO)
 
 ## Especificaciones
 
+- [specs](agents/specs/.md) — Índice de las specs de CoContable: la fundación normativa, el W2H, el estándar de redacción y las skills del kit.
 - [FOUNDATION](agents/specs/FOUNDATION.md) — Prompt guía para reconstruir la app SOLO desde las specs (agentes HOW a ciegas), cumpliendo cada requisito [W-], [HW-] y [HS-].
-- [README](agents/specs/README.md) — Índice de las specs de CoContable: la fundación normativa, el W2H, el estándar de redacción y las skills del kit.
 - [W2H](agents/specs/W2H.md) — Pasos para mantener las specs fundación al día en cada cambio (What → How) antes de cerrar el trabajo.
 - [especificar-what](agents/specs/especificar-what.md) — Cómo se escriben specs y pruebas en una app ISWC (estándar común). Úsala antes de escribir o cambiar una spec, una prueba o un comportamiento observable.
+- [foundation](agents/specs/foundation/.md) — Índice de las specs fundación normativas de CoContable: el tema de cada archivo y su prioridad de redacción.
 - [10-plataforma](agents/specs/foundation/10-plataforma.md) — Qué es CoContable, cómo arranca la página, las tareas de Deno, el build a dist/cdn/ y los pines del kit.
 - [20-componentes-y-vistas](agents/specs/foundation/20-componentes-y-vistas.md) — Cómo se define un componente coco-*, cómo se registra y cómo se define una vista con el catálogo del kit.
 - [70-pruebas-gate-y-sync](agents/specs/foundation/70-pruebas-gate-y-sync.md) — El sistema común de pruebas del kit, la batería test:all y el sync al entregable.
-- [README](agents/specs/foundation/README.md) — Índice de las specs fundación normativas de CoContable: el tema de cada archivo y su prioridad de redacción.
 - [_BRIEF](agents/specs/foundation/_BRIEF.md) — Brief de redacción de las specs fundación: formato, prioridad (WHAT > HOW WEAK > HOW STRONG) e IDs de requisito.
-- [README](agents/specs/iswc/README.md) — Skills operativas del kit iswc-base para esta app (componente, demo, vista, pin) y la copia de la skill general con el catálogo del kit.
+- [iswc](agents/specs/iswc/.md) — Skills operativas del kit iswc-base para esta app (componente, demo, vista, pin) y la copia de la skill general con el catálogo del kit.
 - [actualizar-pin](agents/specs/iswc/actualizar-pin.md) — Subir el kit iswc-base a otro SHA en una app ISWC (pin congelado + CDN + gate). Úsala para alinear la app con la última versión del kit, periódicamente.
 - [demo-componente](agents/specs/iswc/demo-componente.md) — Escribir el playground .json (iswc-preview/v1) y registrar un componente en la galería de la app. Úsala al crear un componente o al cambiar su API pública.
 - [PROMPT](agents/specs/iswc/kit/PROMPT.md) — Prompt de sistema para los agentes que trabajan con ISWC: las reglas del stack.
@@ -42,37 +42,37 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 
 ## Herramientas y scripts
 
-- [README](agents/scripts/README.md) — Los scripts (las herramientas)
+- [scripts](agents/scripts/.md) — Los scripts (las herramientas)
 
 ## Subproyectos
 
+- [docs](docs/.md) — front-cocontable · Documentación
 - [010-Que-es](docs/010-General/010-Que-es.md) — Qué es front-cocontable
-- [010-Mapa-de-vistas.md](docs/020-Vistas/010-Mapa-de-vistas.md) — Las pantallas del front en un diagrama (SVG y PNG).
-- [README](docs/README.md) — front-cocontable · Documentación
+- [010-Mapa-de-vistas](docs/020-Vistas/010-Mapa-de-vistas.md) — Mapa de vistas
 - [coco-acceso](src/js/components/coco/coco-acceso.md) — Diálogo para iniciar sesión o crear la cuenta contra el API de CoContable.
 - [coco-app](src/js/components/coco/coco-app.md) — Shell de CoContable sin barra superior: panel izquierdo con marca, módulos y usuario, y un área de trabajo divisible en dos vistas.
 - [coco-catalogo](src/js/components/coco/coco-catalogo.md) — Pantalla de cualquier catálogo: barra con búsqueda, exportar y crear, tabla y ficha por pestañas.
 - [coco-ficha](src/js/components/coco/coco-ficha.md) — Formulario declarativo en un drawer con pestañas (derecha en tablet y escritorio, abajo en el celular); devuelve los valores al guardar.
 - [coco-tabla](src/js/components/coco/coco-tabla.md) — Tabla de datos sobre la grilla del kit, con columnas declarativas y aviso de la fila elegida.
-- [README](tests/e2e/README.md) — Pruebas que abren la app en un navegador real (Stagehand + Playwright) contra el servidor estático
-- [README](view/ajustes/README.md) — La configuración de la cuenta: empresas y equipo, agentes de IA con su bitácora, y apariencia (tema y paleta).
+- [e2e](tests/e2e/.md) — Pruebas que abren la app en un navegador real (Stagehand + Playwright) contra el servidor estático
+- [ajustes](view/ajustes/.md) — La configuración de la cuenta: empresas y equipo, agentes de IA con su bitácora, y apariencia (tema y paleta).
 - [coco-ajustes](view/ajustes/components/coco-ajustes.md) — Configuración de la cuenta: empresas y equipo, agentes de IA con su bitácora, y apariencia (tema y paleta).
-- [README](view/cartera/README.md) — La cartera por cobrar o por pagar: búsqueda por nombre, totales (total, abonado, saldo, en mora), documentos pendientes, historial de abonos y registro de un abono.
+- [cartera](view/cartera/.md) — La cartera por cobrar o por pagar: búsqueda por nombre, totales (total, abonado, saldo, en mora), documentos pendientes, historial de abonos y registro de un abono.
 - [coco-caja](view/cartera/components/coco-caja.md) — Cierre de caja del día: lo esperado por el sistema contra lo contado, la diferencia y los cierres anteriores.
 - [coco-cartera](view/cartera/components/coco-cartera.md) — Cartera por cobrar o por pagar: búsqueda por nombre, totales (total, abonado, saldo, en mora), documentos pendientes, historial de abonos y registro de un abono.
-- [README](view/contabilidad/README.md) — Los comprobantes contables: lista con filtros y editor de renglones con totales y diferencia; pendiente, finalizar, anular y eliminar.
+- [contabilidad](view/contabilidad/.md) — Los comprobantes contables: lista con filtros y editor de renglones con totales y diferencia; pendiente, finalizar, anular y eliminar.
 - [coco-comprobantes](view/contabilidad/components/coco-comprobantes.md) — Comprobantes contables: lista con filtros y editor de renglones con totales y diferencia; pendiente, finalizar, anular y eliminar.
-- [README](view/informes/README.md) — Todos los informes en una pantalla: índice por grupo, parámetros, totales, tabla y exportación a Excel.
+- [informes](view/informes/.md) — Todos los informes en una pantalla: índice por grupo, parámetros, totales, tabla y exportación a Excel.
 - [coco-informes](view/informes/components/coco-informes.md) — Todos los informes en una pantalla: índice por grupo, parámetros, totales, tabla y exportación a Excel.
-- [README](view/inicio/README.md) — La vista de inicio de CoContable: el tablero con la cifra del mes, la gráfica de los últimos meses y los últimos documentos.
+- [inicio](view/inicio/.md) — La vista de inicio de CoContable: el tablero con la cifra del mes, la gráfica de los últimos meses y los últimos documentos.
 - [coco-inicio](view/inicio/components/coco-inicio.md) — Tablero de inicio: tarjetas por módulo con la cifra del mes, gráfica de los últimos meses y últimos documentos.
-- [README](view/ventas/README.md) — La pantalla de ventas: la lista de documentos por clase con su estado y el detalle con imprimir, finalizar, anular y nota crédito.
+- [ventas](view/ventas/.md) — La pantalla de ventas: la lista de documentos por clase con su estado y el detalle con imprimir, finalizar, anular y nota crédito.
 - [coco-documentos](view/ventas/components/coco-documentos.md) — Lista de documentos por clase con su estado, y el detalle con imprimir, finalizar, anular y nota crédito.
 - [coco-factura](view/ventas/components/coco-factura.md) — Digitación de un documento con renglones: factura de venta, tirilla POS, cotización, remisión o factura de compra.
 
 ## Documentación
 
-- [README](README.md) — Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera para Colombia.
+- [índice](.md) — Interfaz de **CoContable**: contabilidad, facturación, inventario y cartera para Colombia.
 
 ## Excepciones
 
@@ -85,7 +85,7 @@ Stack completo: skill [`stack-apps`](https://github.com/Jeff-Aporta/Jeff-Aporta/
 1. Este archivo completo.
 2. [`agents/skills/front-cocontable/SKILL.md`](agents/skills/front-cocontable/SKILL.md): recetas (catálogo, módulo del menú, vista, campo).
 3. [`agents/specs/iswc/kit/catalog.md`](agents/specs/iswc/kit/catalog.md): componentes del kit (no reinventes ninguno).
-4. La skill de la tarea en [`agents/specs/iswc/`](agents/specs/iswc/README.md) (componente, demo, vista, pin).
+4. La skill de la tarea en [`agents/specs/iswc/`](agents/specs/iswc/.md) (componente, demo, vista, pin).
 
 ## Mapa
 
@@ -107,10 +107,10 @@ src/js/consts/              los contratos de la app, un `schemas.ts` por area: a
                             definiciones) · componentes/ (props) · controladores/ (el manifiesto de
                             public-controllers) · demo/ · loader/ · tags/ · arte/ · aplicacion/
 src/js/components/coco/     coco-app (shell) · coco-acceso · coco-tabla · coco-ficha · coco-catalogo
-view/<vista>/               una carpeta por vista: index.html (la vista sola) · README.md (alcance) · components/
+view/<vista>/               una carpeta por vista: index.html (la vista sola) · .md (alcance) · components/
 view/inicio/                inicio · ventas (factura, documentos) · cartera (cartera, caja) · informes · contabilidad · ajustes
 view/demo/                  galería de componentes
-docs/                       documentación del repo: README.md (índice), index.html (visor), 010-General/, 999-Adjuntos/
+docs/                       documentación del repo: .md (índice), index.html (visor), 010-General/, 999-Adjuntos/
 agents/                     material de los agentes: specs/ (el QUÉ) · runbooks/ (el CÓMO) · scripts/ (las herramientas) · skills/
 scripts/gen/fichas.*        genera el .md y el .json de cada componente y la galería (deno task fichas)
 src/styles/                 _tokens, _mixins, _vista (patrones de pantalla), app.scss
@@ -163,14 +163,14 @@ Este repo sigue el estándar del estudio: `docs/` con índice y visor, `agents/`
 vive en `dsh-homogenize/agents/specs/estandar-homogenizacion.md` y se comprueba con
 `node dsh-homogenize/tools/inventario-homogenizacion.mjs --repo <repo> --verificar`.
 
-- Documentación del repo: [`docs/README.md`](docs/README.md) (índice) · visor: [`docs/index.html`](docs/index.html).
-- Cada vista es autocontenida: `view/<vista>/index.html` (la vista sola, para QA), `README.md` (alcance) y `components/`.
+- Documentación del repo: [`docs/.md`](docs/.md) (índice) · visor: [`docs/index.html`](docs/index.html).
+- Cada vista es autocontenida: `view/<vista>/index.html` (la vista sola, para QA), `.md` (alcance) y `components/`.
 
 ## Pendiente conocido
 
 Lo que falta frente al estándar iswc-foundation está en `D:/VPS/projs/cocontable/HANDOFF.md`
 (bloque «Estado del front»): specs WHAT propias y pruebas e2e. Las vistas ya tienen su
-`index.html` y su `README.md` (página aislada de QA); falta el `demo/` por vista.
+`index.html` y su `.md` (página aislada de QA); falta el `demo/` por vista.
 
 
 ## Resumen de entrada (fusionado de CLAUDE.md)

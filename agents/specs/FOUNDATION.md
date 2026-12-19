@@ -18,7 +18,7 @@ description: "Prompt guía para reconstruir la app SOLO desde las specs (agentes
    - Kit iswc-base por CDN pineado a un SHA de 40 hex; herramientas del kit vendorizadas al mismo SHA.
    - UI con `iswc-*` y tokens `--iswc-*`; estilos en SCSS.
    - Cada componente: `.ts` + `.scss` + `.md` (6 secciones) + `.json` (playground) + registro en
-     `kit-tags.ts` y en la galería; cada vista con su `index.html`, `README.md` y demo.
+     `kit-tags.ts` y en la galería; cada vista con su `index.html`, `.md` y demo.
    - Zod para todos los tipos, con schemas en `*.schemas.ts` aparte de la lógica.
    - Cache busting `?v=<hash>`; una sola URL por módulo.
 4. **No inventes contratos**: los huecos van a la sección 7 de la spec y a `W2H.md`.

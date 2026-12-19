@@ -21,7 +21,7 @@ Lee antes [`AGENTS.md`](../../../AGENTS.md). Componentes del kit: skill `iswc-ba
 ## Agregar una pantalla propia
 
 Una vista es una carpeta autocontenida: `view/<vista>/` con `index.html` (la vista sola, para QA),
-`README.md` (alcance y contrato) y `components/`.
+`.md` (alcance y contrato) y `components/`.
 
 1. Componente en `view/<vista>/components/coco-<nombre>.ts` (más su `.scss`): extiende `Componente<Props>`, se recarga con `coco:sesion`, usa `api` y `<coco-tabla>` / `<coco-ficha>`.
 2. Props: schema en `consts/componentes/schemas.ts` y una línea en `base/props-registro.ts`.

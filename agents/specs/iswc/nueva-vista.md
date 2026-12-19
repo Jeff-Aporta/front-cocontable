@@ -10,7 +10,7 @@ Referencia viva: `view/hola/`. Cada vista es un mini-proyecto autocontenido.
 ```
 view/<v>/
 ├── index.html        ← la vista sola (QA aislado): mismo pin, carga KIT_TAGS + VIEW_TAGS.<v>
-├── README.md         ← alcance (dentro/fuera), shell, contrato, qué no hacer
+├── .md         ← alcance (dentro/fuera), shell, contrato, qué no hacer
 ├── demo/index.html   ← cada sub-pieza aislada con datos de muestra
 ├── components/       ← <tag>.ts/.scss/.md/.json de la vista + all.ts (hijos antes que el shell)
 └── utils/            ← dominio sin DOM: stores, modelos, cálculos (importable y probable sin navegador)
