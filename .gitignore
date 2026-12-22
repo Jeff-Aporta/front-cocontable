@@ -19,3 +19,6 @@ view/**/*.css
 .tmp/
 tests/e2e/.artifacts/
 tests/e2e/.cobertura/
+
+# el LUGAR OFICIAL de temporales de los agentes (regla 16 de REGLAS-AGENTES.md)
+.dsh-tmp/
