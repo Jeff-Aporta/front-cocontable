@@ -1,0 +1,28 @@
+/* demo.scss — la galería de componentes (`view/demo/index.html`). */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--iswc-bg);
+  color: var(--iswc-text);
+  font-family: var(--iswc-sans);
+}
+
+.galeria {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  height: 100%;
+
+  nav {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    border-right: 1px solid var(--iswc-border-soft);
+    overflow: auto;
+
+    iswc-button[aria-current="true"] {
+      --iswc-button-bg: var(--iswc-brand-soft);
+    }
+  }
+}
