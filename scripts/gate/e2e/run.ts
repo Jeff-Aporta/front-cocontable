@@ -10,11 +10,14 @@
 import { join } from 'node:path';
 import { archivosDePrueba, codigoSalida, correrPruebas, opcionesDeArgv, resumirReporte } from '@iswc/pruebas';
 import { asegurarServidor } from './servidor.ts';
+import { startApi } from './api-local.ts';
 
 const raiz = Deno.cwd();
 const filtro = (Deno.env.get('E2E_FILES') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 const archivos = archivosDePrueba(join(raiz, 'tests', 'e2e')).filter((f) => !filtro.length || filtro.some((s) => f.includes(s)));
 
+// El API local se levanta SIEMPRE: sin él la mayoría de las pruebas no tiene nada que mirar.
+const api = await startApi(raiz);
 const servidor = await asegurarServidor(raiz);
 Deno.env.set('E2E_BASE_URL', servidor.base);
 let codigo = 1;
@@ -26,5 +29,6 @@ try {
   codigo = codigoSalida(reporte);
 } finally {
   await servidor.apagar();
+  await api.apagar();
 }
 Deno.exit(codigo);

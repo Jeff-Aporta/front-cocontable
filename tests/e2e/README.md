@@ -15,5 +15,5 @@ Abre `index.html` sin sesión (empresa `demo`, solo lectura) y afirma que la app
 muestra el estado de invitado; además abre el diálogo de acceso. Deja dos tiras:
 `00-shell.png` y `01-acceso.png`.
 
-Si el API local (`http://127.0.0.1:8421`) no responde, las pruebas que lo necesitan se saltan
-con motivo; la del shell (y su tira) se hace igual.
+El runner levanta el API local (`http://127.0.0.1:8421`) con datos temporales, desde `../api-cocontable` o
+`COCO_API_DIR` (`scripts/gate/e2e/api-local.ts`). Sin él la corrida sale en rojo: nada se salta.

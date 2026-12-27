@@ -4,14 +4,13 @@
  *
  * Qué afirma:
  *   - la app arranca (`data-app-ready`) y el shell `<coco-app>` está en el DOM;
- *   - no hay errores de consola (salvo los de red cuando el API local no está);
+ *   - no hay errores de consola (salvo los de red);
  *   - el pie del shell muestra el estado de invitado (demo, solo lectura);
  *   - el diálogo de acceso abre al pedir entrar.
  *
  * Qué deja: tiras PNG en `tests/e2e/tiras/` (`00-shell.png`, `01-acceso.png`).
  *
- * Si el API local no responde, la prueba que lo necesita se salta con motivo; la del shell
- * (y su tira) se hace igual.
+ * El API local lo levanta el runner con datos temporales (`scripts/gate/e2e/api-local.ts`).
  */
 import { definirPruebas } from '@iswc/pruebas';
 import { abrir, enSombra } from '../../scripts/gate/e2e/harness.ts';
@@ -22,7 +21,7 @@ let s: Sesion;
 /** API local de desarrollo (el que ve la app en localhost). */
 const API_LOCAL = 'http://127.0.0.1:8421/api';
 
-/** ¿Responde el API local? Sin API la app arranca igual (demo, solo lectura). */
+/** ¿Responde el API local? */
 const apiVivo = async (): Promise<boolean> => {
   try {
     const r = await fetch(`${API_LOCAL}/salud`, { signal: AbortSignal.timeout(2500) });
@@ -58,7 +57,7 @@ export default definirPruebas([
     nombre: 'reposo: el shell muestra el estado de invitado (demo, solo lectura)',
     categoria: 'what',
     async correr({ expect, saltar }) {
-      if (!(await apiVivo())) saltar('el API local (127.0.0.1:8421) no responde');
+      expect('el API local responde', await apiVivo());
       const quien = await enSombra(s.page, ['coco-app', '.pie .quien small'], 'text');
       expect('el pie dice que se ve la demo', quien === 'Viendo la demo', String(quien));
       const titulo = await enSombra(s.page, ['coco-app', '.pie .quien strong'], 'text');
@@ -68,8 +67,8 @@ export default definirPruebas([
   {
     nombre: 'reposo: el diálogo de acceso abre al pedir entrar',
     categoria: 'what',
-    async correr({ expect, saltar, diag }) {
-      if (!(await apiVivo())) saltar('el API local (127.0.0.1:8421) no responde');
+    async correr({ expect, diag }) {
+      expect('el API local responde', await apiVivo());
       const abierto = await enSombra(s.page, ['coco-app', 'button[data-entrar]'], 'click');
       expect('hay botón de iniciar sesión', abierto === true);
       let hayDialogo = false;
@@ -87,8 +86,8 @@ export default definirPruebas([
   {
     nombre: 'reposo: el catálogo de clientes lista por el módulo de controllers que sirve el API',
     categoria: 'what',
-    async correr({ expect, saltar, diag }) {
-      if (!(await apiVivo())) saltar('el API local (127.0.0.1:8421) no responde');
+    async correr({ expect, diag }) {
+      expect('el API local responde', await apiVivo());
       const abierto = await enSombra(s.page, ['coco-app', 'nav.nav', 'button[data-modulo="clientes"]'], 'click');
       expect('hay una entrada de menú para los clientes', abierto === true);
       let hayCatalogo = false;
