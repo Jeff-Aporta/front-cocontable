@@ -12,7 +12,7 @@ import { campo, opciones, selector } from '../../../src/js/base/controles.js';
 import type { Columna, Fila, Opcion } from '../../../src/js/consts/api/schemas.js';
 import { ColumnaSchema } from '../../../src/js/consts/api/schemas.js';
 import type { SinProps } from '../../../src/js/consts/componentes/schemas.js';
-import { api, sesion } from '../../../src/js/core/api.js';
+import { mensajeError, operaciones, sesion } from '../../../src/js/core/api.js';
 import type { DefinicionInforme, Parametro } from '../schemas.js';
 import { aCsv, descargar, dinero, hoy, inicioAnio, listaCacheada, opcionesDe } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-tabla.js';
@@ -21,13 +21,13 @@ import '../../../src/js/components/coco/coco-tabla.js';
 const desde: Parametro = { nombre: 'desde', etiqueta: 'Desde', tipo: 'fecha', defecto: inicioAnio };
 const hasta: Parametro = { nombre: 'hasta', etiqueta: 'Hasta', tipo: 'fecha', defecto: hoy };
 const por = (...pares: [string, string][]): Parametro => ({ nombre: 'por', etiqueta: 'Agrupar por', tipo: 'opcion', defecto: () => pares[0]?.[0] ?? '', opciones: opciones(...pares) });
-const tercero: Parametro = { nombre: 'tercero', etiqueta: 'Tercero', tipo: 'opcion', fuente: ['terceros', 'nit', 'nombre'] };
+const tercero: Parametro = { nombre: 'tercero', etiqueta: 'Tercero', tipo: 'opcion', fuente: ['tercero', 'nit', 'nombre'] };
 const AGRUPAR: [string, string][] = [['dia', 'Día'], ['mes', 'Mes'], ['producto', 'Producto'], ['tercero', 'Tercero'], ['vendedor', 'Vendedor'], ['forma_pago', 'Forma de pago']];
 
 /** Parámetros y columnas de cada informe (nombre = el de `GET informes/{nombre}`). */
 const PARAMETROS: Record<string, DefinicionInforme> = {
   'balance-prueba': { parametros: [desde, hasta, { nombre: 'nivel', etiqueta: 'Nivel', tipo: 'opcion', defecto: () => '5', opciones: opciones(['1', 'Clase'], ['2', 'Grupo'], ['3', 'Cuenta'], ['4', 'Subcuenta'], ['5', 'Auxiliar']) }], columnas: [['codigo', 'Código'], ['nombre', 'Cuenta'], ['anterior', 'Saldo anterior', 'dinero'], ['debito', 'Débitos', 'dinero'], ['credito', 'Créditos', 'dinero'], ['saldo', 'Saldo', 'dinero']], totales: [['total_debito', 'Débitos'], ['total_credito', 'Créditos']] },
-  auxiliar: { parametros: [desde, hasta, { nombre: 'cuenta', etiqueta: 'Cuenta', tipo: 'opcion', fuente: ['cuentas', 'codigo', 'nombre'] }, tercero], columnas: [['fecha', 'Fecha'], ['comprobante', 'Comprobante'], ['cuenta', 'Cuenta'], ['tercero_nombre', 'Tercero'], ['detalle', 'Detalle'], ['debito', 'Débito', 'dinero'], ['credito', 'Crédito', 'dinero'], ['saldo', 'Saldo', 'dinero']], totales: [['saldo_anterior', 'Saldo anterior'], ['saldo_final', 'Saldo final']] },
+  auxiliar: { parametros: [desde, hasta, { nombre: 'cuenta', etiqueta: 'Cuenta', tipo: 'opcion', fuente: ['cuenta', 'codigo', 'nombre'] }, tercero], columnas: [['fecha', 'Fecha'], ['comprobante', 'Comprobante'], ['cuenta', 'Cuenta'], ['tercero_nombre', 'Tercero'], ['detalle', 'Detalle'], ['debito', 'Débito', 'dinero'], ['credito', 'Crédito', 'dinero'], ['saldo', 'Saldo', 'dinero']], totales: [['saldo_anterior', 'Saldo anterior'], ['saldo_final', 'Saldo final']] },
   'libro-diario': { parametros: [desde, hasta], columnas: [['fecha', 'Fecha'], ['tipo', 'Tipo'], ['numero', 'Número'], ['cuenta', 'Cuenta'], ['cuenta_nombre', 'Nombre'], ['detalle', 'Detalle'], ['debito', 'Débito', 'dinero'], ['credito', 'Crédito', 'dinero']], totales: [['total_debito', 'Débitos'], ['total_credito', 'Créditos']] },
   'estado-resultados': { parametros: [desde, hasta], columnas: [['seccion', 'Sección'], ['codigo', 'Código'], ['nombre', 'Cuenta'], ['valor', 'Valor', 'dinero']], totales: [['total_ingresos', 'Ingresos'], ['total_costos', 'Costos'], ['total_gastos', 'Gastos'], ['utilidad', 'Utilidad']] },
   'balance-general': { parametros: [hasta], columnas: [['seccion', 'Sección'], ['codigo', 'Código'], ['nombre', 'Cuenta'], ['valor', 'Valor', 'dinero']], totales: [['total_activo', 'Activo'], ['total_pasivo', 'Pasivo'], ['total_patrimonio', 'Patrimonio']] },
@@ -36,8 +36,8 @@ const PARAMETROS: Record<string, DefinicionInforme> = {
   compras: { parametros: [desde, hasta, por(...AGRUPAR)], columnas: [['grupo', 'Grupo'], ['nombre', 'Nombre'], ['documentos', 'Documentos', 'numero'], ['cantidad', 'Cantidad', 'numero'], ['subtotal', 'Subtotal', 'dinero'], ['iva', 'IVA', 'dinero'], ['total', 'Total', 'dinero']], totales: [['total', 'Total comprado']] },
   'cartera-cxc': { parametros: [tercero, { nombre: 'corte', etiqueta: 'Corte', tipo: 'fecha', defecto: hoy }], lista: 'documentos', columnas: [['documento', 'Documento'], ['tercero_nombre', 'Cliente'], ['fecha', 'Fecha'], ['vence', 'Vence'], ['valor', 'Total', 'dinero'], ['abonado', 'Abonado', 'dinero'], ['saldo', 'Saldo', 'dinero'], ['rango', 'Edad']], totales: [['total', 'Total'], ['abonado', 'Abonado'], ['saldo', 'Saldo'], ['en_mora', 'En mora']] },
   'cartera-cxp': { parametros: [tercero, { nombre: 'corte', etiqueta: 'Corte', tipo: 'fecha', defecto: hoy }], lista: 'documentos', columnas: [['documento', 'Documento'], ['tercero_nombre', 'Proveedor'], ['fecha', 'Fecha'], ['vence', 'Vence'], ['valor', 'Total', 'dinero'], ['abonado', 'Abonado', 'dinero'], ['saldo', 'Saldo', 'dinero'], ['rango', 'Edad']], totales: [['total', 'Total'], ['abonado', 'Abonado'], ['saldo', 'Saldo'], ['en_mora', 'En mora']] },
-  existencias: { parametros: [{ nombre: 'bodega', etiqueta: 'Bodega', tipo: 'opcion', fuente: ['bodegas', 'codigo', 'nombre'] }, { nombre: 'q', etiqueta: 'Producto', tipo: 'texto' }], columnas: [['codigo', 'Referencia'], ['nombre', 'Producto'], ['categoria', 'Categoría'], ['cantidad', 'Existencia', 'numero'], ['promedio', 'Costo promedio', 'dinero'], ['costo', 'Valor', 'dinero'], ['precio_venta', 'Precio de venta', 'dinero']], totales: [['total_costo', 'Valor del inventario']] },
-  kardex: { parametros: [{ nombre: 'producto', etiqueta: 'Producto', tipo: 'opcion', fuente: ['productos', 'codigo', 'nombre'] }, desde, hasta], columnas: [['fecha', 'Fecha'], ['documento', 'Documento'], ['bodega', 'Bodega'], ['entrada', 'Entrada', 'numero'], ['salida', 'Salida', 'numero'], ['saldo_cantidad', 'Saldo', 'numero'], ['promedio', 'Costo promedio', 'dinero'], ['saldo_costo', 'Valor', 'dinero']], totales: [['saldo_costo', 'Valor final']] },
+  existencias: { parametros: [{ nombre: 'bodega', etiqueta: 'Bodega', tipo: 'opcion', fuente: ['bodega', 'codigo', 'nombre'] }, { nombre: 'q', etiqueta: 'Producto', tipo: 'texto' }], columnas: [['codigo', 'Referencia'], ['nombre', 'Producto'], ['categoria', 'Categoría'], ['cantidad', 'Existencia', 'numero'], ['promedio', 'Costo promedio', 'dinero'], ['costo', 'Valor', 'dinero'], ['precio_venta', 'Precio de venta', 'dinero']], totales: [['total_costo', 'Valor del inventario']] },
+  kardex: { parametros: [{ nombre: 'producto', etiqueta: 'Producto', tipo: 'opcion', fuente: ['producto', 'codigo', 'nombre'] }, desde, hasta], columnas: [['fecha', 'Fecha'], ['documento', 'Documento'], ['bodega', 'Bodega'], ['entrada', 'Entrada', 'numero'], ['salida', 'Salida', 'numero'], ['saldo_cantidad', 'Saldo', 'numero'], ['promedio', 'Costo promedio', 'dinero'], ['saldo_costo', 'Valor', 'dinero']], totales: [['saldo_costo', 'Valor final']] },
   'cierre-caja': { parametros: [{ nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', defecto: hoy }], lista: 'detalle', columnas: [['clase', 'Documento'], ['forma_pago', 'Forma de pago'], ['n', 'Cantidad', 'numero'], ['valor', 'Valor', 'dinero']], totales: [['efectivo', 'Efectivo'], ['otros', 'Otros medios'], ['egresos', 'Egresos']] },
 };
 
@@ -77,7 +77,7 @@ class CocoInformes extends Componente<SinProps> {
   };
 
   async #iniciar(): Promise<void> {
-    this.#lista = await api.lista('informes').catch(() => []);
+    this.#lista = await operaciones().then((op) => op['extra.informes.listar']()).catch(() => []);
     this.#elegir(this.#actual);
   }
 
@@ -98,9 +98,9 @@ class CocoInformes extends Componente<SinProps> {
     this.props = {};
     const q = new URLSearchParams(Object.entries(this.#valores).filter(([, v]) => v));
     try {
-      this.#datos = await api.objeto('GET', `informes/${this.#actual}?${q}`);
+      this.#datos = await (await operaciones())['extra.informes.ver'](Object.fromEntries(q), { nombre: this.#actual });
     } catch (e) {
-      this.#datos = { error: e instanceof Error ? e.message : 'No se pudo generar' };
+      this.#datos = { error: mensajeError(e, 'No se pudo generar') };
     }
     this.#cargando = false;
     this.props = {};

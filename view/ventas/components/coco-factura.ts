@@ -18,7 +18,7 @@ import { Componente, avisar, html } from '../../../src/js/base/componente.js';
 import { campo, detalle, selector } from '../../../src/js/base/controles.js';
 import type { Fila } from '../../../src/js/consts/api/schemas.js';
 import type { CocoFacturaProps } from '../../../src/js/consts/componentes/schemas.js';
-import { api, sesion } from '../../../src/js/core/api.js';
+import { entidad, mensajeError, operaciones, sesion } from '../../../src/js/core/api.js';
 import { catalogo } from '../../../src/js/core/catalogos.js';
 import { dinero, hoy, limpiarCache, listaCacheada, num, opcionesDe } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-ficha.js';
@@ -92,7 +92,7 @@ class CocoFactura extends Componente<CocoFacturaProps> {
 
   async #cargar(): Promise<void> {
     const e = sesion.empresa;
-    const [terceros, productos, impuestos, formas, bodegas, resoluciones] = await Promise.all(['terceros', 'productos', 'impuestos', 'formas-pago', 'bodegas', 'resoluciones'].map((r) => listaCacheada(r, e)));
+    const [terceros, productos, impuestos, formas, bodegas, resoluciones] = await Promise.all(['tercero', 'producto', 'impuesto', 'forma-pago', 'bodega', 'resolucion'].map((r) => listaCacheada(r, e)));
     this.#cat = { terceros: terceros ?? [], productos: productos ?? [], impuestos: impuestos ?? [], formas: formas ?? [], bodegas: bodegas ?? [], resoluciones: resoluciones ?? [] };
     this.props = {};
   }
@@ -169,14 +169,14 @@ class CocoFactura extends Componente<CocoFacturaProps> {
     const credito = (this.#cat['formas'] ?? []).find((f) => f['codigo'] === this.#enc['forma_pago'])?.['tipo'] === 'credito';
     this.#ocupado = true;
     try {
-      const cuerpo = { fecha: this.#enc['fecha'], tercero: this.#enc['tercero'], bodega: this.#enc['bodega'], forma_pago: this.#enc['forma_pago'], ...(this.#enc['resolucion'] ? { resolucion: this.#enc['resolucion'] } : {}), observaciones: this.#enc['observaciones'] ?? '', retenciones: [...this.#retenciones], borrador, ...(!credito && !this.#compra && this.#recibido > 0 ? { recibido: this.#recibido } : {}), renglones: this.#renglones.map((r) => ({ producto: r.producto, cantidad: r.cantidad, precio: r.precio, descuento_pct: r.descuento_pct, iva_pct: r.iva_pct })) };
-      const doc = await api.objeto('POST', `documentos/${this.props.clase}`, cuerpo);
+      const cuerpo = { fecha: this.#enc['fecha'] ?? '', tercero: this.#enc['tercero'] ?? '', bodega: this.#enc['bodega'] ?? null, forma_pago: this.#enc['forma_pago'] ?? '', ...(this.#enc['resolucion'] ? { resolucion: this.#enc['resolucion'] } : {}), observaciones: this.#enc['observaciones'] ?? '', retenciones: [...this.#retenciones], borrador, ...(!credito && !this.#compra && this.#recibido > 0 ? { recibido: this.#recibido } : {}), renglones: this.#renglones.map((r) => ({ producto: r.producto, cantidad: r.cantidad, precio: r.precio, descripcion: '', descuento_pct: r.descuento_pct, iva_pct: r.iva_pct })) };
+      const doc = await (await operaciones())['extra.documentos.crear'](cuerpo, { clase: this.props.clase });
       limpiarCache();
       this.#listo = doc;
       avisar(borrador ? 'Borrador guardado' : `${TITULOS[this.props.clase] ?? 'Documento'} ${doc['numero_completo'] ?? ''} por ${dinero(doc['total'])}${num(doc['cambio']) > 0 ? ` · cambio ${dinero(doc['cambio'])}` : ''}`, 'success');
       this.emit('coco-documento', { documento: doc });
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo guardar', 'danger');
+      avisar(mensajeError(e, 'No se pudo guardar'), 'danger');
     }
     this.#ocupado = false;
     this.props = {};
@@ -188,7 +188,7 @@ class CocoFactura extends Componente<CocoFacturaProps> {
     if (!tipo || !def) return;
     const ficha = this.shadow?.querySelector('coco-ficha');
     try {
-      const creado = await api.objeto('POST', def.rutaUno, { ...valores, ...(def.fijos ?? {}) });
+      const creado = await (await entidad(def.entidad)).post({ ...valores, ...(def.fijos ?? {}) });
       limpiarCache();
       this.#ficha = null;
       await this.#cargar();
@@ -198,7 +198,7 @@ class CocoFactura extends Componente<CocoFacturaProps> {
         this.props = {};
       }
     } catch (e) {
-      if (ficha) Object.assign(ficha, { props: { guardando: false, error: e instanceof Error ? e.message : 'No se pudo guardar' } });
+      if (ficha) Object.assign(ficha, { props: { guardando: false, error: mensajeError(e, 'No se pudo guardar') } });
     }
   }
 

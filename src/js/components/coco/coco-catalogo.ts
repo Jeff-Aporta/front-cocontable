@@ -12,7 +12,7 @@ import { Componente, avisar, html } from '../../base/componente.js';
 import type { Catalogo, Fila } from '../../consts/api/schemas.js';
 import { FilaSchema } from '../../consts/api/schemas.js';
 import type { CocoCatalogoProps } from '../../consts/componentes/schemas.js';
-import { ErrorApi, api, sesion } from '../../core/api.js';
+import { entidad, mensajeError, sesion } from '../../core/api.js';
 import { catalogo } from '../../core/catalogos.js';
 import { aCsv, descargar, hoy, limpiarCache, textoDe } from '../../core/ui.js';
 import './coco-ficha.js';
@@ -51,12 +51,12 @@ class CocoCatalogo extends Componente<CocoCatalogoProps> {
   async #cargar(def: Catalogo): Promise<void> {
     this.#cargando = true;
     try {
-      const todas = await api.lista(def.rutaLista);
+      const todas = await (await entidad(def.entidad)).list();
       const filtro = Object.entries(def.filtro ?? {});
       this.#filas = todas.filter((f) => filtro.every(([k, v]) => (v === true ? f[k] === true || f[k] === 1 : f[k] === v)));
     } catch (e) {
       this.#filas = [];
-      avisar(e instanceof Error ? e.message : 'No se pudo cargar', 'danger');
+      avisar(mensajeError(e, 'No se pudo cargar'), 'danger');
     }
     this.#cargando = false;
     this.props = {};
@@ -67,14 +67,15 @@ class CocoCatalogo extends Componente<CocoCatalogoProps> {
     if (ficha) Object.assign(ficha, { props: { guardando: true, error: '' } });
     try {
       const cuerpo = { ...valores, ...(this.#alta ? def.fijos ?? {} : {}) };
-      if (this.#alta) await api.post(def.rutaUno, cuerpo);
-      else await api.put(`${def.rutaUno}/${encodeURIComponent(String(this.#abierta?.[def.llave] ?? ''))}`, { ...cuerpo, [def.llave]: this.#abierta?.[def.llave] });
+      const controlador = await entidad(def.entidad);
+      if (this.#alta) await controlador.post(cuerpo);
+      else await controlador.put({ ...cuerpo, [def.llave]: this.#abierta?.[def.llave] });
       limpiarCache();
       avisar(`${def.singular[0]?.toUpperCase()}${def.singular.slice(1)} guardado`, 'success');
       this.#abierta = null;
       await this.#cargar(def);
     } catch (e) {
-      if (ficha) Object.assign(ficha, { props: { guardando: false, error: e instanceof ErrorApi ? e.message : 'No se pudo guardar' } });
+      if (ficha) Object.assign(ficha, { props: { guardando: false, error: mensajeError(e, 'No se pudo guardar') } });
     }
   }
 
@@ -82,12 +83,12 @@ class CocoCatalogo extends Componente<CocoCatalogoProps> {
     const llave = String(this.#abierta?.[def.llave] ?? '');
     if (!llave || !confirm(`¿Eliminar ${def.singular} ${llave}? Si ya tiene movimientos es mejor desactivarlo.`)) return;
     try {
-      await api.del(`${def.rutaUno}/${encodeURIComponent(llave)}`);
+      await (await entidad(def.entidad)).delete({ [def.llave]: llave });
       limpiarCache();
       this.#abierta = null;
       await this.#cargar(def);
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo eliminar', 'danger');
+      avisar(mensajeError(e, 'No se pudo eliminar'), 'danger');
     }
   }
 

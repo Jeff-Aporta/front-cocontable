@@ -1,14 +1,14 @@
 // @contexto AGENTS.md · agents/specs/foundation/20-componentes-y-vistas.md
 /**
  * catalogos.ts — definición declarativa de los catálogos (tabla + ficha por pestañas). `<coco-catalogo>` pinta cualquiera
- * de ellos: para agregar un catálogo o un campo se toca SOLO este archivo. Las rutas son las del CRUD de DER del API.
+ * de ellos: para agregar un catálogo o un campo se toca SOLO este archivo. `entidad` es el nombre de la entidad del contrato (el controller de DER que sirve el API).
  */
 import { CatalogoSchema } from '../consts/api/schemas.js';
 import type { CampoEntrada, Catalogo, ColumnaEntrada } from '../consts/api/schemas.js';
 
 const siNo = (nombre: string, etiqueta: string, pestana: string, defecto = false): CampoEntrada => ({ nombre, etiqueta, tipo: 'si-no', pestana, defecto });
 const op = (...pares: [string, string][]) => pares.map(([valor, texto]) => ({ valor, texto }));
-const cuenta = (nombre: string, etiqueta: string, pestana = 'Contabilidad'): CampoEntrada => ({ nombre, etiqueta, tipo: 'opcion', pestana, fuente: { ruta: 'cuentas', valor: 'codigo', texto: 'nombre' } });
+const cuenta = (nombre: string, etiqueta: string, pestana = 'Contabilidad'): CampoEntrada => ({ nombre, etiqueta, tipo: 'opcion', pestana, fuente: { entidad: 'cuenta', valor: 'codigo', texto: 'nombre' } });
 
 const TIPOS_DOCUMENTO = op(['13', '13 · Cédula de ciudadanía'], ['31', '31 · NIT'], ['22', '22 · Cédula de extranjería'], ['41', '41 · Pasaporte'], ['12', '12 · Tarjeta de identidad'], ['42', '42 · Documento extranjero'], ['50', '50 · NIT de otro país'], ['91', '91 · NUIP']);
 const CONTRIBUYENTE = op(['responsable_iva', 'Responsable de IVA'], ['no_responsable_iva', 'No responsable de IVA'], ['regimen_simple', 'Régimen simple de tributación'], ['gran_contribuyente', 'Gran contribuyente'], ['exterior', 'Del exterior']);
@@ -53,10 +53,10 @@ const camposTercero = (): CampoEntrada[] => [
 const columnasTercero: ColumnaEntrada[] = [{ campo: 'nit', titulo: 'Documento', ancho: 130 }, { campo: 'dv', titulo: 'DV', ancho: 60 }, { campo: 'nombre', titulo: 'Nombre o razón social' }, { campo: 'ciudad', titulo: 'Ciudad', ancho: 140 }, { campo: 'telefono', titulo: 'Teléfono', ancho: 130 }, { campo: 'email', titulo: 'Correo' }, { campo: 'activo', titulo: 'Activo', tipo: 'si-no', ancho: 90 }];
 
 /** Variante de terceros por rol: filtra la lista y marca el rol al crear. */
-const terceros = (id: string, titulo: string, singular: string, icono: string, rol?: string) => ({ id, titulo, singular, icono, rutaLista: 'terceros', rutaUno: 'tercero', llave: 'nit', ...(rol ? { filtro: { [rol]: true }, fijos: { [rol]: true } } : {}), columnas: columnasTercero, campos: camposTercero() });
+const terceros = (id: string, titulo: string, singular: string, icono: string, rol?: string) => ({ id, titulo, singular, icono, entidad: 'tercero', llave: 'nit', ...(rol ? { filtro: { [rol]: true }, fijos: { [rol]: true } } : {}), columnas: columnasTercero, campos: camposTercero() });
 
-const simple = (id: string, titulo: string, singular: string, icono: string, rutaLista: string, rutaUno: string, extra: CampoEntrada[] = [], columnas: ColumnaEntrada[] = []) => ({
-  id, titulo, singular, icono, rutaLista, rutaUno, llave: 'codigo',
+const simple = (id: string, titulo: string, singular: string, icono: string, entidad: string, extra: CampoEntrada[] = [], columnas: ColumnaEntrada[] = []) => ({
+  id, titulo, singular, icono, entidad, llave: 'codigo',
   columnas: [{ campo: 'codigo', titulo: 'Código', ancho: 140 }, { campo: 'nombre', titulo: 'Nombre' }, ...columnas, { campo: 'activo', titulo: 'Activo', tipo: 'si-no' as const, ancho: 90 }],
   campos: [{ nombre: 'codigo', etiqueta: 'Código', requerido: true, soloAlta: true }, { nombre: 'nombre', etiqueta: 'Nombre', requerido: true }, ...extra, siNo('activo', 'Activo', 'Datos básicos', true)],
 });
@@ -68,18 +68,18 @@ const DEFINICIONES = [
   terceros('vendedores', 'Vendedores', 'vendedor', 'mdi:account-tie', 'es_vendedor'),
   terceros('terceros', 'Todos los terceros', 'tercero', 'mdi:account-multiple'),
   {
-    id: 'productos', titulo: 'Productos y servicios', singular: 'producto', icono: 'mdi:package-variant', rutaLista: 'productos', rutaUno: 'producto', llave: 'codigo',
+    id: 'productos', titulo: 'Productos y servicios', singular: 'producto', icono: 'mdi:package-variant', entidad: 'producto', llave: 'codigo',
     columnas: [{ campo: 'codigo', titulo: 'Referencia', ancho: 140 }, { campo: 'codigo_barras', titulo: 'Código de barras', ancho: 160 }, { campo: 'nombre', titulo: 'Nombre' }, { campo: 'categoria', titulo: 'Categoría', ancho: 140 }, { campo: 'costo', titulo: 'Costo', tipo: 'dinero', ancho: 130 }, { campo: 'precio_venta', titulo: 'Precio de venta', tipo: 'dinero', ancho: 150 }, { campo: 'activo', titulo: 'Activo', tipo: 'si-no', ancho: 90 }],
     campos: [
       { nombre: 'tipo', etiqueta: 'Tipo', tipo: 'opcion', requerido: true, defecto: 'producto', opciones: op(['producto', 'Físico (maneja inventario)'], ['servicio', 'Servicio']) },
       { nombre: 'codigo', etiqueta: 'Referencia', requerido: true, soloAlta: true, ayuda: 'Prefijo y número, por ejemplo PSC000140.' },
       { nombre: 'codigo_barras', etiqueta: 'Código de barras' },
       { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
-      { nombre: 'categoria', etiqueta: 'Categoría', tipo: 'opcion', fuente: { ruta: 'categorias', valor: 'codigo', texto: 'nombre' } },
+      { nombre: 'categoria', etiqueta: 'Categoría', tipo: 'opcion', fuente: { entidad: 'categoria', valor: 'codigo', texto: 'nombre' } },
       { nombre: 'unidad', etiqueta: 'Unidad de medida', defecto: 'und' },
       { nombre: 'costo', etiqueta: 'Costo (sin IVA)', tipo: 'dinero', pestana: 'Precios e impuestos', defecto: 0 },
-      { nombre: 'impuesto', etiqueta: 'Impuesto cargo (IVA)', tipo: 'opcion', pestana: 'Precios e impuestos', defecto: 'IVA19', fuente: { ruta: 'impuestos', valor: 'codigo', texto: 'nombre' } },
-      { nombre: 'impuesto_consumo', etiqueta: 'Impuesto al consumo', tipo: 'opcion', pestana: 'Precios e impuestos', fuente: { ruta: 'impuestos', valor: 'codigo', texto: 'nombre' } },
+      { nombre: 'impuesto', etiqueta: 'Impuesto cargo (IVA)', tipo: 'opcion', pestana: 'Precios e impuestos', defecto: 'IVA19', fuente: { entidad: 'impuesto', valor: 'codigo', texto: 'nombre' } },
+      { nombre: 'impuesto_consumo', etiqueta: 'Impuesto al consumo', tipo: 'opcion', pestana: 'Precios e impuestos', fuente: { entidad: 'impuesto', valor: 'codigo', texto: 'nombre' } },
       { nombre: 'precio_venta', etiqueta: 'Precio de venta', tipo: 'dinero', pestana: 'Precios e impuestos', defecto: 0 },
       siNo('bprecio_incluye_iva', 'El precio de venta ya incluye IVA', 'Precios e impuestos'),
       siNo('binventario', 'Controla existencias', 'Inventario', true),
@@ -87,11 +87,11 @@ const DEFINICIONES = [
       siNo('activo', 'Activo', 'Datos básicos', true),
     ],
   },
-  simple('categorias', 'Categorías', 'categoría', 'mdi:shape', 'categorias', 'categoria', [cuenta('cta_inventario', 'Cuenta de inventario'), cuenta('cta_ingreso', 'Cuenta de ingreso'), cuenta('cta_costo', 'Cuenta de costo'), cuenta('cta_gasto', 'Cuenta de gasto')]),
-  simple('bodegas', 'Bodegas', 'bodega', 'mdi:warehouse', 'bodegas', 'bodega', [{ nombre: 'direccion', etiqueta: 'Dirección' }]),
-  simple('centros', 'Centros de costo', 'centro de costo', 'mdi:sitemap', 'centros-costo', 'centro-costo'),
+  simple('categorias', 'Categorías', 'categoría', 'mdi:shape', 'categoria', [cuenta('cta_inventario', 'Cuenta de inventario'), cuenta('cta_ingreso', 'Cuenta de ingreso'), cuenta('cta_costo', 'Cuenta de costo'), cuenta('cta_gasto', 'Cuenta de gasto')]),
+  simple('bodegas', 'Bodegas', 'bodega', 'mdi:warehouse', 'bodega', [{ nombre: 'direccion', etiqueta: 'Dirección' }]),
+  simple('centros', 'Centros de costo', 'centro de costo', 'mdi:sitemap', 'centro-costo'),
   {
-    id: 'cuentas', titulo: 'Catálogo de cuentas', singular: 'cuenta', icono: 'mdi:file-tree', rutaLista: 'cuentas', rutaUno: 'cuenta', llave: 'codigo', arbol: true,
+    id: 'cuentas', titulo: 'Catálogo de cuentas', singular: 'cuenta', icono: 'mdi:file-tree', entidad: 'cuenta', llave: 'codigo', arbol: true,
     columnas: [{ campo: 'codigo', titulo: 'Código', ancho: 140 }, { campo: 'nombre', titulo: 'Cuenta contable' }, { campo: 'naturaleza', titulo: 'Naturaleza', ancho: 110 }, { campo: 'auxiliar', titulo: 'Auxiliar', tipo: 'si-no', ancho: 100 }, { campo: 'exige_tercero', titulo: 'Exige tercero', tipo: 'si-no', ancho: 130 }],
     campos: [
       { nombre: 'codigo', etiqueta: 'Código', requerido: true, soloAlta: true, ayuda: 'Debe empezar por el código de una cuenta que ya exista (su cuenta padre).' },
@@ -103,7 +103,7 @@ const DEFINICIONES = [
     ],
   },
   {
-    id: 'tipos', titulo: 'Tipos de comprobante', singular: 'tipo de comprobante', icono: 'mdi:file-cog', rutaLista: 'tipos-comprobante', rutaUno: 'tipo-comprobante', llave: 'codigo',
+    id: 'tipos', titulo: 'Tipos de comprobante', singular: 'tipo de comprobante', icono: 'mdi:file-cog', entidad: 'tipo-comprobante', llave: 'codigo',
     columnas: [{ campo: 'codigo', titulo: 'Código', ancho: 110 }, { campo: 'nombre', titulo: 'Título' }, { campo: 'clase', titulo: 'Clase', ancho: 130 }, { campo: 'consecutivo', titulo: 'Consecutivo', tipo: 'numero', ancho: 130 }, { campo: 'activo', titulo: 'Activo', tipo: 'si-no', ancho: 90 }],
     campos: [
       { nombre: 'codigo', etiqueta: 'Código', requerido: true, soloAlta: true },
@@ -115,7 +115,7 @@ const DEFINICIONES = [
     ],
   },
   {
-    id: 'impuestos', titulo: 'Impuestos y retenciones', singular: 'impuesto', icono: 'mdi:percent', rutaLista: 'impuestos', rutaUno: 'impuesto', llave: 'codigo',
+    id: 'impuestos', titulo: 'Impuestos y retenciones', singular: 'impuesto', icono: 'mdi:percent', entidad: 'impuesto', llave: 'codigo',
     columnas: [{ campo: 'codigo', titulo: 'Código', ancho: 110 }, { campo: 'nombre', titulo: 'Nombre' }, { campo: 'tipo', titulo: 'Tipo', ancho: 130 }, { campo: 'tarifa', titulo: 'Tarifa %', tipo: 'numero', ancho: 110 }, { campo: 'base_minima', titulo: 'Base mínima', tipo: 'dinero', ancho: 140 }],
     campos: [
       { nombre: 'codigo', etiqueta: 'Código', requerido: true, soloAlta: true },
@@ -129,7 +129,7 @@ const DEFINICIONES = [
     ],
   },
   {
-    id: 'resoluciones', titulo: 'Numeraciones y resoluciones', singular: 'numeración', icono: 'mdi:numeric', rutaLista: 'resoluciones', rutaUno: 'resolucion', llave: 'iresolucion',
+    id: 'resoluciones', titulo: 'Numeraciones y resoluciones', singular: 'numeración', icono: 'mdi:numeric', entidad: 'resolucion', llave: 'iresolucion',
     columnas: [{ campo: 'iresolucion', titulo: 'Código', ancho: 110 }, { campo: 'nombre', titulo: 'Nombre' }, { campo: 'clase', titulo: 'Clase', ancho: 100 }, { campo: 'prefijo', titulo: 'Prefijo', ancho: 100 }, { campo: 'consecutivo', titulo: 'Último número', tipo: 'numero', ancho: 140 }, { campo: 'hasta', titulo: 'Hasta', tipo: 'numero', ancho: 130 }],
     campos: [
       { nombre: 'iresolucion', etiqueta: 'Código', requerido: true, soloAlta: true },
@@ -144,7 +144,7 @@ const DEFINICIONES = [
     ],
   },
   {
-    id: 'formas', titulo: 'Formas de pago', singular: 'forma de pago', icono: 'mdi:cash-multiple', rutaLista: 'formas-pago', rutaUno: 'forma-pago', llave: 'codigo',
+    id: 'formas', titulo: 'Formas de pago', singular: 'forma de pago', icono: 'mdi:cash-multiple', entidad: 'forma-pago', llave: 'codigo',
     columnas: [{ campo: 'codigo', titulo: 'Código', ancho: 160 }, { campo: 'nombre', titulo: 'Nombre' }, { campo: 'tipo', titulo: 'Tipo', ancho: 130 }, { campo: 'cuenta', titulo: 'Cuenta contable', ancho: 160 }],
     campos: [
       { nombre: 'codigo', etiqueta: 'Código', requerido: true, soloAlta: true },

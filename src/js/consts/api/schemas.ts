@@ -19,7 +19,7 @@ export type Fila = z.infer<typeof FilaSchema>;
 export const OpcionSchema = z.object({ valor: z.string(), texto: z.string() });
 export type Opcion = z.infer<typeof OpcionSchema>;
 
-/** Campo de una ficha: `opciones` fijas o `fuente` (catálogo del API: ruta, columna valor y columna texto). */
+/** Campo de una ficha: `opciones` fijas o `fuente` (entidad del contrato: nombre, columna valor y columna texto). */
 export const CampoSchema = z.object({
   nombre: z.string(),
   etiqueta: z.string(),
@@ -30,7 +30,7 @@ export const CampoSchema = z.object({
   ayuda: z.string().optional(),
   defecto: z.union([z.string(), z.number(), z.boolean()]).optional(),
   opciones: z.array(OpcionSchema).optional(),
-  fuente: z.object({ ruta: z.string(), valor: z.string(), texto: z.string() }).optional(),
+  fuente: z.object({ entidad: z.string(), valor: z.string(), texto: z.string() }).optional(),
 });
 export type Campo = z.infer<typeof CampoSchema>;
 export type CampoEntrada = z.input<typeof CampoSchema>;
@@ -40,14 +40,13 @@ export const ColumnaSchema = z.object({ campo: z.string(), titulo: z.string(), t
 export type Columna = z.infer<typeof ColumnaSchema>;
 export type ColumnaEntrada = z.input<typeof ColumnaSchema>;
 
-/** Catálogo administrable por CRUD: rutas del API, llave, columnas de la tabla y campos de la ficha. */
+/** Catálogo administrable por CRUD: entidad del contrato, llave, columnas de la tabla y campos de la ficha. */
 export const CatalogoSchema = z.object({
   id: z.string(),
   titulo: z.string(),
   singular: z.string(),
   icono: z.string(),
-  rutaLista: z.string(),
-  rutaUno: z.string(),
+  entidad: z.string(),
   llave: z.string(),
   filtro: z.record(z.string(), z.unknown()).optional(),
   fijos: z.record(z.string(), z.unknown()).optional(),

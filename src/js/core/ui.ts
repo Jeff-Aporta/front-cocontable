@@ -3,7 +3,7 @@
  * ui.ts — utilidades de presentación sin estructura propia: formato de valores de celda, fecha contable de hoy, lectura
  * de valores de los controles del kit y caché corta de las listas que alimentan los selectores.
  */
-import { api } from './api.js';
+import { listar } from './api.js';
 import type { Fila, Opcion } from '../consts/api/schemas.js';
 
 const PESOS = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
@@ -27,6 +27,12 @@ export function celda(valor: unknown, tipo: string): string {
   return String(valor);
 }
 
+/** Texto recortado de un valor de ficha (cadena vacía si no es texto). */
+export const texto = (v: Fila, clave: string): string => (typeof v[clave] === 'string' ? v[clave].trim() : '');
+
+/** Texto recortado de un valor de ficha, o `null` si está vacío. */
+export const textoONulo = (v: Fila, clave: string): string | null => texto(v, clave) || null;
+
 /** Hoy (AAAA-MM-DD) en la hora de Colombia. */
 export function hoy(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -47,12 +53,12 @@ export const textoDe = (control: Element | null): string => String(valorDe(contr
 
 const cache = new Map<string, { hasta: number; datos: Promise<Fila[]> }>();
 
-/** Lista de un catálogo del API con caché de 30 s por empresa (alimenta selectores sin repetir viajes). */
-export function listaCacheada(ruta: string, empresa: string): Promise<Fila[]> {
-  const clave = `${empresa}|${ruta}`;
+/** Filas de una entidad del contrato con caché de 30 s por empresa (alimenta selectores sin repetir viajes). */
+export function listaCacheada(entidad: string, empresa: string): Promise<Fila[]> {
+  const clave = `${empresa}|${entidad}`;
   const previo = cache.get(clave);
   if (previo && previo.hasta > Date.now()) return previo.datos;
-  const datos = api.lista(ruta).catch(() => []);
+  const datos = listar(entidad).catch(() => []);
   cache.set(clave, { hasta: Date.now() + 30_000, datos });
   return datos;
 }

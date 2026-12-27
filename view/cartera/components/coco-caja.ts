@@ -10,7 +10,7 @@ import { Componente, avisar, html } from '../../../src/js/base/componente.js';
 import { campo } from '../../../src/js/base/controles.js';
 import type { Fila } from '../../../src/js/consts/api/schemas.js';
 import type { SinProps } from '../../../src/js/consts/componentes/schemas.js';
-import { api, sesion } from '../../../src/js/core/api.js';
+import { mensajeError, operaciones, sesion } from '../../../src/js/core/api.js';
 import { dinero, hoy, num } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-tabla.js';
 
@@ -42,22 +42,23 @@ class CocoCaja extends Componente<SinProps> {
 
   async #cargar(): Promise<void> {
     try {
-      [this.#resumen, this.#cierres] = await Promise.all([api.objeto('GET', `caja/resumen?fecha=${this.#fecha}`), api.lista('caja/cierres')]);
+      const op = await operaciones();
+      [this.#resumen, this.#cierres] = await Promise.all([op['extra.caja.resumen']({ fecha: this.#fecha }), op['extra.caja.cierres']()]);
     } catch (e) {
       this.#resumen = {};
-      avisar(e instanceof Error ? e.message : 'No se pudo cargar', 'danger');
+      avisar(mensajeError(e, 'No se pudo cargar'), 'danger');
     }
     this.props = {};
   }
 
   async #cerrar(): Promise<void> {
     try {
-      const c = await api.objeto('POST', 'caja/cierre', { fecha: this.#fecha, base: this.#base, contado: this.#contado });
-      const dif = num(c['diferencia']);
+      const c = await (await operaciones())['extra.caja.cerrar']({ fecha: this.#fecha, base: this.#base, contado: this.#contado });
+      const dif = c.diferencia;
       avisar(dif === 0 ? 'Caja cuadrada' : dif > 0 ? `Sobrante de ${dinero(dif)}` : `Faltante de ${dinero(-dif)}`, dif === 0 ? 'success' : 'warning');
       await this.#cargar();
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo cerrar', 'danger');
+      avisar(mensajeError(e, 'No se pudo cerrar'), 'danger');
     }
   }
 

@@ -11,7 +11,8 @@ import { Componente, avisar, html } from '../../../src/js/base/componente.js';
 import { campo, detalle, selector } from '../../../src/js/base/controles.js';
 import type { Fila, Opcion } from '../../../src/js/consts/api/schemas.js';
 import type { SinProps } from '../../../src/js/consts/componentes/schemas.js';
-import { api, sesion } from '../../../src/js/core/api.js';
+import type { Operaciones } from '../../../src/js/consts/controladores/schemas.js';
+import { mensajeError, operaciones, sesion } from '../../../src/js/core/api.js';
 import type { Renglon } from '../schemas.js';
 import { dinero, hoy, listaCacheada, num, opcionesDe } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-tabla.js';
@@ -49,7 +50,7 @@ class CocoComprobantes extends Componente<SinProps> {
   async #cargar(): Promise<void> {
     const e = sesion.empresa;
     const q = new URLSearchParams(Object.entries(this.#filtro).filter(([, v]) => v));
-    const [filas, tipos, cuentas, terceros, centros] = await Promise.all([api.lista(`comprobantes?${q}`).catch(() => []), listaCacheada('tipos-comprobante', e), listaCacheada('cuentas', e), listaCacheada('terceros', e), listaCacheada('centros-costo', e)]);
+    const [filas, tipos, cuentas, terceros, centros] = await Promise.all([operaciones().then((op) => op['extra.comprobantes.listar'](Object.fromEntries(q))).catch(() => []), listaCacheada('tipo-comprobante', e), listaCacheada('cuenta', e), listaCacheada('tercero', e), listaCacheada('centro-costo', e)]);
     this.#filas = filas.map((c) => ({ ...c, numero: c['numero'] ? `${c['tipo']}-${c['numero']}` : 'Pendiente' }));
     this.#cat = { tipos: opcionesDe(tipos.filter((t) => t['bmanual'] === true || t['bmanual'] === 1), 'codigo', 'nombre'), cuentas: opcionesDe(cuentas.filter((c) => c['auxiliar'] === true || c['auxiliar'] === 1), 'codigo', 'nombre'), terceros: opcionesDe(terceros, 'nit', 'nombre'), centros: opcionesDe(centros, 'codigo', 'nombre') };
     this.props = {};
@@ -63,12 +64,12 @@ class CocoComprobantes extends Componente<SinProps> {
 
   async #abrir(id: unknown): Promise<void> {
     try {
-      const c = await api.objeto('GET', `comprobante/${id}`);
+      const c = await (await operaciones())['extra.comprobantes.ver'](undefined, { id: String(id) });
       const movimientos = Array.isArray(c['movimientos']) ? c['movimientos'].map((m: unknown) => Object(m)) : [];
       this.#editor = { id: num(c['id']), estado: String(c['estado']), numero: String(c['numero_completo']), tipo: String(c['tipo']), fecha: String(c['fecha']), tercero: String(c['tercero'] ?? ''), cc: String(c['cc'] ?? ''), observaciones: String(c['observaciones'] ?? ''), renglones: movimientos.map((m: Fila) => ({ cuenta: String(m['cuenta']), tercero: String(m['tercero'] ?? ''), detalle: String(m['detalle'] ?? ''), debito: num(m['debito']), credito: num(m['credito']) })) };
       this.props = {};
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo abrir', 'danger');
+      avisar(mensajeError(e, 'No se pudo abrir'), 'danger');
     }
   }
 
@@ -88,27 +89,27 @@ class CocoComprobantes extends Componente<SinProps> {
     if (!ed || this.#ocupado) return;
     this.#ocupado = true;
     try {
-      const c = await api.objeto('POST', 'comprobantes', { ...(ed.id ? { id: ed.id } : {}), tipo: ed.tipo, fecha: ed.fecha, tercero: ed.tercero || null, cc: ed.cc || null, observaciones: ed.observaciones, finalizar, movimientos: ed.renglones.map((r) => ({ cuenta: r.cuenta, tercero: r.tercero || null, cc: ed.cc || null, detalle: r.detalle, debito: r.debito, credito: r.credito })) });
+      const c = await (await operaciones())['extra.comprobantes.guardar']({ ...(ed.id ? { id: ed.id } : {}), tipo: ed.tipo, fecha: ed.fecha, tercero: ed.tercero || null, cc: ed.cc || null, observaciones: ed.observaciones, finalizar, movimientos: ed.renglones.map((r) => ({ cuenta: r.cuenta, tercero: r.tercero || null, cc: ed.cc || null, detalle: r.detalle, debito: r.debito, credito: r.credito, base: 0 })) });
       avisar(finalizar ? `Comprobante ${c['numero_completo']} finalizado` : 'Guardado como pendiente', 'success');
       this.#editor = null;
       this.#cargado = '';
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo guardar', 'danger');
+      avisar(mensajeError(e, 'No se pudo guardar'), 'danger');
     }
     this.#ocupado = false;
     this.props = {};
   }
 
-  async #accion(metodo: 'POST' | 'DELETE', ruta: string, pregunta: string): Promise<void> {
+  async #accion(hacer: (op: Operaciones) => Promise<unknown>, pregunta: string): Promise<void> {
     if (!confirm(pregunta)) return;
     try {
-      await api.objeto(metodo, ruta);
+      await hacer(await operaciones());
       avisar('Listo', 'success');
       this.#editor = null;
       this.#cargado = '';
       this.props = {};
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo completar', 'danger');
+      avisar(mensajeError(e, 'No se pudo completar'), 'danger');
     }
   }
 
@@ -149,8 +150,8 @@ class CocoComprobantes extends Componente<SinProps> {
       </section>
       ${editable ? campo('Observaciones', 'text', ed.observaciones, (v) => { ed.observaciones = v; }, { class: 'observaciones' }) : html`<p class="dato"><small>Observaciones</small>${ed.observaciones || '—'}</p>`}
       <footer class="acciones">
-        ${editable && ed.id ? html`<iswc-button variant="text" color="danger" onclick=${() => void this.#accion('DELETE', `comprobante/${ed.id}`, '¿Eliminar este comprobante pendiente?')}>Eliminar</iswc-button>` : null}
-        ${ed.estado === 'finalizado' && sesion.puedeEscribir ? html`<iswc-button variant="text" color="danger" data-anular onclick=${() => void this.#accion('POST', `comprobante/${ed.id}/anular`, 'Anular lo saca de los informes y conserva su número. ¿Continuar?')}>Anular</iswc-button>` : null}
+        ${editable && ed.id ? html`<iswc-button variant="text" color="danger" onclick=${() => void this.#accion((op) => op['extra.comprobantes.eliminar'](undefined, { id: String(ed.id) }), '¿Eliminar este comprobante pendiente?')}>Eliminar</iswc-button>` : null}
+        ${ed.estado === 'finalizado' && sesion.puedeEscribir ? html`<iswc-button variant="text" color="danger" data-anular onclick=${() => void this.#accion((op) => op['extra.comprobantes.anular'](undefined, { id: String(ed.id) }), 'Anular lo saca de los informes y conserva su número. ¿Continuar?')}>Anular</iswc-button>` : null}
         ${editable ? html`<iswc-button variant="outlined" data-pendiente onclick=${() => void this.#guardar(false)}>Guardar pendiente</iswc-button><iswc-button data-finalizar ?disabled=${diferencia !== 0 || ed.renglones.length < 2} ?loading=${this.#ocupado} onclick=${() => void this.#guardar(true)}>Finalizar</iswc-button>` : null}
       </footer>
     `);

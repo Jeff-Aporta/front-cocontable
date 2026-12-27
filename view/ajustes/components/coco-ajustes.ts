@@ -14,8 +14,9 @@ import { detalle, opciones, selector } from '../../../src/js/base/controles.js';
 import type { CampoEntrada, Fila } from '../../../src/js/consts/api/schemas.js';
 import { CampoSchema } from '../../../src/js/consts/api/schemas.js';
 import type { CocoAjustesProps } from '../../../src/js/consts/componentes/schemas.js';
-import { DEMO, api, cargarPerfil, guardarPreferencias, sesion } from '../../../src/js/core/api.js';
+import { DEMO, cargarPerfil, guardarPreferencias, mensajeError, operaciones, sesion } from '../../../src/js/core/api.js';
 import { aparienciaActual, aplicarApariencia } from '../../../src/js/core/apariencia.js';
+import { texto, textoONulo } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-ficha.js';
 import '../../../src/js/components/coco/coco-tabla.js';
 
@@ -61,15 +62,16 @@ class CocoAjustes extends Componente<CocoAjustesProps> {
 
   async #cargar(seccion: string): Promise<void> {
     try {
-      if (seccion === 'empresas' && this.#propia) this.#miembros = await api.lista(`empresa/${sesion.empresa}/miembros`);
+      const op = await operaciones();
+      if (seccion === 'empresas' && this.#propia) this.#miembros = await op['extra.empresas.miembros'](undefined, { iempresa: sesion.empresa });
       if (seccion === 'agentes' && this.#propia) {
-        const [agentes, bitacora, info] = await Promise.all([api.lista('agentes'), api.lista('agentes/bitacora'), api.objeto('GET', 'info')]);
+        const [agentes, bitacora, info] = await Promise.all([op['extra.agentes.listar'](), op['extra.agentes.bitacora']({}), op['extra.cuenta.info']()]);
         this.#agentes = agentes;
         this.#bitacora = bitacora;
-        this.#herramientas = Object(info['herramientas']);
+        this.#herramientas = info.herramientas;
       }
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo cargar', 'danger');
+      avisar(mensajeError(e, 'No se pudo cargar'), 'danger');
     }
     this.props = {};
   }
@@ -82,20 +84,22 @@ class CocoAjustes extends Componente<CocoAjustesProps> {
       this.#cargado = '';
       this.props = {};
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo completar', 'danger');
+      avisar(mensajeError(e, 'No se pudo completar'), 'danger');
     }
   }
 
   async #guardarEmpresa(v: Fila): Promise<void> {
     const ficha = this.shadow?.querySelector('coco-ficha');
     try {
-      const e = this.#ficha === 'editar' ? await api.objeto('PUT', `empresa/${sesion.empresa}`, v) : await api.objeto('POST', 'empresas', v);
+      const op = await operaciones();
+      const cuerpo = { nombre: texto(v, 'nombre'), nit: textoONulo(v, 'nit'), tipo_persona: v['tipo_persona'] === 'PN' ? 'PN' as const : 'PJ' as const, tipo_contribuyente: texto(v, 'tipo_contribuyente') || 'responsable_iva', ciudad: textoONulo(v, 'ciudad'), direccion: textoONulo(v, 'direccion'), telefono: textoONulo(v, 'telefono'), email: textoONulo(v, 'email') };
+      const e = this.#ficha === 'editar' ? await op['extra.empresas.editar'](cuerpo, { iempresa: sesion.empresa }) : await op['extra.empresas.crear'](cuerpo);
       this.#ficha = null;
       await cargarPerfil();
       avisar('Empresa guardada', 'success');
-      sesion.cambiarEmpresa(String(e['iempresa'] ?? sesion.empresa));
+      sesion.cambiarEmpresa(e.iempresa);
     } catch (e) {
-      if (ficha) Object.assign(ficha, { props: { guardando: false, error: e instanceof Error ? e.message : 'No se pudo guardar' } });
+      if (ficha) Object.assign(ficha, { props: { guardando: false, error: mensajeError(e, 'No se pudo guardar') } });
     }
   }
 
@@ -112,7 +116,7 @@ class CocoAjustes extends Componente<CocoAjustesProps> {
     Object.assign(equipo, { props: { columnas: [{ campo: 'iusuario', titulo: 'Usuario', tipo: 'texto', ancho: 180 }, { campo: 'nombre', titulo: 'Nombre', tipo: 'texto' }, { campo: 'rol', titulo: 'Rol', tipo: 'texto', ancho: 140 }], filas: this.#miembros, vacio: 'Solo tú trabajas en esta empresa.' } });
     equipo.addEventListener('coco-fila', (e) => {
       const u = String(Object(detalle(e)['fila'])['iusuario']);
-      if (confirm(`¿Retirar a ${u} de la empresa?`)) void this.#hacer(() => api.del(`empresa/${sesion.empresa}/miembro/${encodeURIComponent(u)}`), 'Miembro retirado');
+      if (confirm(`¿Retirar a ${u} de la empresa?`)) void this.#hacer(async () => (await operaciones())['extra.empresas.retirar'](undefined, { iempresa: sesion.empresa, iusuario: u }), 'Miembro retirado');
     });
     let invitado = '';
     let rol = 'AUXILIAR';
@@ -122,7 +126,7 @@ class CocoAjustes extends Componente<CocoAjustesProps> {
         <form class="invitar" onsubmit=${(e: Event) => e.preventDefault()}>
           <iswc-input label="Usuario a invitar" placeholder="su nombre de usuario" oniswc-change=${(e: Event) => { invitado = String(Object(e.target)['value'] ?? '').trim().toLowerCase(); }}></iswc-input>
           ${selector('Rol', ROLES, rol, (v) => { rol = v; })}
-          <iswc-button onclick=${() => void this.#hacer(() => api.post(`empresa/${sesion.empresa}/miembros`, { iusuario: invitado, rol }), 'Miembro agregado')}>Invitar</iswc-button>
+          <iswc-button onclick=${() => void this.#hacer(async () => (await operaciones())['extra.empresas.invitar']({ iusuario: invitado, rol }, { iempresa: sesion.empresa }), 'Miembro agregado')}>Invitar</iswc-button>
         </form>
         <p class="pista">Contador: todo lo contable. Auxiliar: registra, no anula ni configura. Vendedor: solo ventas y caja. Consulta: solo informes. Clic en un miembro para retirarlo.</p>${equipo}</section>` : null}
       <coco-ficha oncoco-cerrar=${() => { this.#ficha = null; this.props = {}; }} oncoco-guardar=${(e: Event) => void this.#guardarEmpresa(Object(detalle(e)['valores']))}></coco-ficha>
@@ -136,13 +140,13 @@ class CocoAjustes extends Componente<CocoAjustesProps> {
     const a = this.#agente;
     if (!a) return;
     try {
-      const r = await api.objeto('POST', 'agentes', { nombre: a.nombre, capacidades: [...a.capacidades], aprobacion: [...a.aprobacion].filter((h) => a.capacidades.has(h)), monto_maximo: a.monto, dias: a.dias });
-      this.#token = String(r['token'] ?? '');
+      const r = await (await operaciones())['extra.agentes.crear']({ nombre: a.nombre, capacidades: [...a.capacidades], aprobacion: [...a.aprobacion].filter((h) => a.capacidades.has(h)), monto_maximo: a.monto, dias: a.dias });
+      this.#token = r.token;
       this.#agente = null;
       this.#cargado = '';
       this.props = {};
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo crear el agente', 'danger');
+      avisar(mensajeError(e, 'No se pudo crear el agente'), 'danger');
     }
   }
 
@@ -155,7 +159,7 @@ class CocoAjustes extends Componente<CocoAjustesProps> {
     Object.assign(agentes, { props: { columnas: [{ campo: 'nombre', titulo: 'Agente', tipo: 'texto' }, { campo: 'herramientas', titulo: 'Herramientas', tipo: 'numero', ancho: 130 }, { campo: 'monto_maximo', titulo: 'Tope por operación', tipo: 'dinero', ancho: 170 }, { campo: 'fhexpira', titulo: 'Vence', tipo: 'fecha', ancho: 120 }, { campo: 'bactivo', titulo: 'Activo', tipo: 'si-no', ancho: 90 }], filas: this.#agentes.map((a) => ({ ...a, herramientas: Array.isArray(a['capacidades']) ? a['capacidades'].length : 0, fhexpira: String(a['fhexpira'] ?? '').slice(0, 10) })), vacio: 'Aún no hay agentes.' } });
     agentes.addEventListener('coco-fila', (e) => {
       const a = Object(detalle(e)['fila']);
-      if (a['bactivo'] && confirm(`¿Revocar el agente «${a['nombre']}»? Su token deja de servir de inmediato.`)) void this.#hacer(() => api.del(`agente/${a['iagente']}`), 'Agente revocado');
+      if (a['bactivo'] && confirm(`¿Revocar el agente «${a['nombre']}»? Su token deja de servir de inmediato.`)) void this.#hacer(async () => (await operaciones())['extra.agentes.revocar'](undefined, { iagente: String(a['iagente']) }), 'Agente revocado');
     });
     const bitacora = document.createElement('coco-tabla');
     Object.assign(bitacora, { props: { columnas: [{ campo: 'fh', titulo: 'Cuándo', tipo: 'texto', ancho: 170 }, { campo: 'agente', titulo: 'Agente', tipo: 'texto', ancho: 160 }, { campo: 'herramienta', titulo: 'Herramienta', tipo: 'texto', ancho: 190 }, { campo: 'estado', titulo: 'Estado', tipo: 'estado', ancho: 120 }, { campo: 'motivo', titulo: 'Motivo', tipo: 'texto' }], filas: this.#bitacora.map((b) => ({ ...b, fh: String(b['fh'] ?? '').replace('T', ' ').slice(0, 16) })), vacio: 'Los agentes aún no han hecho nada.' } });
@@ -163,8 +167,8 @@ class CocoAjustes extends Componente<CocoAjustesProps> {
       const b = Object(detalle(e)['fila']);
       if (b['estado'] !== 'pendiente') return;
       const aprobar = confirm(`El agente «${b['agente']}» pide ejecutar ${b['herramienta']} con:\n\n${JSON.stringify(b['jargumentos'], null, 2).slice(0, 900)}\n\nAceptar = APROBAR y ejecutar · Cancelar = decidir si se rechaza`);
-      if (aprobar) void this.#hacer(() => api.post(`agentes/bitacora/${b['id']}/aprobar`), 'Acción aprobada y ejecutada');
-      else if (confirm('¿Rechazar esta acción?')) void this.#hacer(() => api.post(`agentes/bitacora/${b['id']}/rechazar`), 'Acción rechazada');
+      if (aprobar) void this.#hacer(async () => (await operaciones())['extra.agentes.aprobar'](undefined, { id: String(b['id']) }), 'Acción aprobada y ejecutada');
+      else if (confirm('¿Rechazar esta acción?')) void this.#hacer(async () => (await operaciones())['extra.agentes.rechazar'](undefined, { id: String(b['id']) }), 'Acción rechazada');
     });
     const a = this.#agente;
     const alternar = (conjunto: Set<string>, h: string) => () => { if (conjunto.has(h)) conjunto.delete(h); else conjunto.add(h); this.props = {}; };

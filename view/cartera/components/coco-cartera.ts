@@ -11,8 +11,8 @@ import { detalle, valorEvento } from '../../../src/js/base/controles.js';
 import type { Fila } from '../../../src/js/consts/api/schemas.js';
 import { CampoSchema } from '../../../src/js/consts/api/schemas.js';
 import type { CocoCarteraProps } from '../../../src/js/consts/componentes/schemas.js';
-import { api, sesion } from '../../../src/js/core/api.js';
-import { dinero, hoy, limpiarCache, num } from '../../../src/js/core/ui.js';
+import { mensajeError, operaciones, sesion } from '../../../src/js/core/api.js';
+import { dinero, hoy, limpiarCache, num, texto } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-ficha.js';
 import '../../../src/js/components/coco/coco-tabla.js';
 
@@ -47,16 +47,16 @@ class CocoCartera extends Componente<CocoCarteraProps> {
 
   async #cargar(tipo: string): Promise<void> {
     try {
-      this.#datos = await api.objeto('GET', `cartera/${tipo}${this.#q ? `?q=${encodeURIComponent(this.#q)}` : ''}`);
+      this.#datos = await (await operaciones())['extra.cartera.listar'](this.#q ? { q: this.#q } : {}, { tipo });
     } catch (e) {
       this.#datos = { documentos: [] };
-      avisar(e instanceof Error ? e.message : 'No se pudo cargar', 'danger');
+      avisar(mensajeError(e, 'No se pudo cargar'), 'danger');
     }
     this.props = {};
   }
 
   async #verHistorial(tipo: string): Promise<void> {
-    this.#historial = await api.lista(`cartera/${tipo}/abonos`).catch(() => []);
+    this.#historial = await (await operaciones())['extra.cartera.abonos']({}, { tipo }).catch(() => []);
     this.props = {};
   }
 
@@ -65,13 +65,13 @@ class CocoCartera extends Componente<CocoCarteraProps> {
     const ficha = this.shadow?.querySelector('coco-ficha');
     if (!doc) return;
     try {
-      await api.post(`pagos/${tipo === 'CxC' ? 'RC' : 'CE'}`, { fecha: v['fecha'], tercero: doc['tercero'], forma_pago: v['forma_pago'], observaciones: v['observaciones'] ?? '', abonos: [{ cartera_id: doc['id'], valor: v['valor'] }] });
+      await (await operaciones())['extra.pagos.crear']({ fecha: texto(v, 'fecha'), tercero: String(doc['tercero'] ?? ''), forma_pago: texto(v, 'forma_pago'), observaciones: texto(v, 'observaciones'), abonos: [{ cartera_id: num(doc['id']), valor: num(v['valor']) }], conceptos: [] }, { clase: tipo === 'CxC' ? 'RC' : 'CE' });
       limpiarCache();
       this.#abonar = null;
       avisar('Abono registrado', 'success');
       await this.#cargar(tipo);
     } catch (e) {
-      if (ficha) Object.assign(ficha, { props: { guardando: false, error: e instanceof Error ? e.message : 'No se pudo guardar' } });
+      if (ficha) Object.assign(ficha, { props: { guardando: false, error: mensajeError(e, 'No se pudo guardar') } });
     }
   }
 

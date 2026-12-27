@@ -14,23 +14,23 @@ import { detalle, selector } from '../../../src/js/base/controles.js';
 import type { CampoEntrada, Fila } from '../../../src/js/consts/api/schemas.js';
 import { CampoSchema } from '../../../src/js/consts/api/schemas.js';
 import type { CocoDocumentosProps } from '../../../src/js/consts/componentes/schemas.js';
-import { api, sesion } from '../../../src/js/core/api.js';
+import { mensajeError, operaciones, sesion } from '../../../src/js/core/api.js';
 import { imprimirTirilla } from '../../../src/js/core/tirilla.js';
-import { dinero, hoy, limpiarCache } from '../../../src/js/core/ui.js';
+import { dinero, hoy, limpiarCache, num, texto } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-ficha.js';
 import '../../../src/js/components/coco/coco-tabla.js';
 import './coco-factura.js';
 
 const TITULOS: Record<string, string> = { 'FV,POS': 'Facturas de venta', COT: 'Cotizaciones', REM: 'Remisiones', NCV: 'Notas crédito', FC: 'Facturas de compra', RC: 'Recibos de caja', CE: 'Comprobantes de egreso', AI: 'Ajustes de inventario' };
 const CON_PRODUCTOS = new Set(['FV', 'POS', 'COT', 'REM', 'FC']);
-const tercero: CampoEntrada = { nombre: 'tercero', etiqueta: 'Tercero', tipo: 'opcion', requerido: true, fuente: { ruta: 'terceros', valor: 'nit', texto: 'nombre' } };
-const forma: CampoEntrada = { nombre: 'forma_pago', etiqueta: 'Forma de pago', tipo: 'opcion', requerido: true, defecto: 'EFECTIVO', fuente: { ruta: 'formas-pago', valor: 'codigo', texto: 'nombre' } };
-const concepto = (etiqueta: string): CampoEntrada[] => [{ nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', requerido: true, defecto: hoy() }, tercero, forma, { nombre: 'cuenta', etiqueta, tipo: 'opcion', requerido: true, fuente: { ruta: 'cuentas', valor: 'codigo', texto: 'nombre' }, ayuda: 'Debe ser una cuenta auxiliar.' }, { nombre: 'detalle', etiqueta: 'Detalle', requerido: true }, { nombre: 'valor', etiqueta: 'Valor', tipo: 'dinero', requerido: true }, { nombre: 'observaciones', etiqueta: 'Observaciones' }];
+const tercero: CampoEntrada = { nombre: 'tercero', etiqueta: 'Tercero', tipo: 'opcion', requerido: true, fuente: { entidad: 'tercero', valor: 'nit', texto: 'nombre' } };
+const forma: CampoEntrada = { nombre: 'forma_pago', etiqueta: 'Forma de pago', tipo: 'opcion', requerido: true, defecto: 'EFECTIVO', fuente: { entidad: 'forma-pago', valor: 'codigo', texto: 'nombre' } };
+const concepto = (etiqueta: string): CampoEntrada[] => [{ nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', requerido: true, defecto: hoy() }, tercero, forma, { nombre: 'cuenta', etiqueta, tipo: 'opcion', requerido: true, fuente: { entidad: 'cuenta', valor: 'codigo', texto: 'nombre' }, ayuda: 'Debe ser una cuenta auxiliar.' }, { nombre: 'detalle', etiqueta: 'Detalle', requerido: true }, { nombre: 'valor', etiqueta: 'Valor', tipo: 'dinero', requerido: true }, { nombre: 'observaciones', etiqueta: 'Observaciones' }];
 /** Fichas cortas de los documentos sin renglones de producto. */
 const FICHAS: Record<string, { titulo: string; campos: CampoEntrada[] }> = {
   RC: { titulo: 'Nuevo recibo de caja (otros ingresos)', campos: concepto('Cuenta del ingreso') },
   CE: { titulo: 'Nuevo comprobante de egreso (gasto)', campos: concepto('Cuenta del gasto') },
-  AI: { titulo: 'Nuevo ajuste de inventario', campos: [{ nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', requerido: true, defecto: hoy() }, { nombre: 'producto', etiqueta: 'Producto', tipo: 'opcion', requerido: true, fuente: { ruta: 'productos', valor: 'codigo', texto: 'nombre' } }, { nombre: 'cantidad', etiqueta: 'Cantidad (negativa para sacar)', tipo: 'numero', requerido: true }, { nombre: 'costo_unitario', etiqueta: 'Costo unitario (solo entradas)', tipo: 'dinero' }, { nombre: 'observaciones', etiqueta: 'Observaciones', defecto: 'Inventario inicial' }] },
+  AI: { titulo: 'Nuevo ajuste de inventario', campos: [{ nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', requerido: true, defecto: hoy() }, { nombre: 'producto', etiqueta: 'Producto', tipo: 'opcion', requerido: true, fuente: { entidad: 'producto', valor: 'codigo', texto: 'nombre' } }, { nombre: 'cantidad', etiqueta: 'Cantidad (negativa para sacar)', tipo: 'numero', requerido: true }, { nombre: 'costo_unitario', etiqueta: 'Costo unitario (solo entradas)', tipo: 'dinero' }, { nombre: 'observaciones', etiqueta: 'Observaciones', defecto: 'Inventario inicial' }] },
 };
 
 class CocoDocumentos extends Componente<CocoDocumentosProps> {
@@ -66,10 +66,10 @@ class CocoDocumentos extends Componente<CocoDocumentosProps> {
   async #cargar(props: CocoDocumentosProps): Promise<void> {
     this.#cargando = true;
     try {
-      this.#filas = (await api.lista(`documentos?clase=${encodeURIComponent(props.clases)}${this.#estado ? `&estado=${this.#estado}` : ''}`)).map((d) => ({ ...d, numero: d['numero'] ? `${d['prefijo'] ?? ''}${d['numero']}` : 'Pendiente' }));
+      this.#filas = (await (await operaciones())['extra.documentos.listar']({ clase: props.clases, ...(this.#estado ? { estado: this.#estado } : {}) })).map((d) => ({ ...d, numero: d['numero'] ? `${d['prefijo'] ?? ''}${d['numero']}` : 'Pendiente' }));
     } catch (e) {
       this.#filas = [];
-      avisar(e instanceof Error ? e.message : 'No se pudo cargar', 'danger');
+      avisar(mensajeError(e, 'No se pudo cargar'), 'danger');
     }
     this.#cargando = false;
     this.props = {};
@@ -77,38 +77,41 @@ class CocoDocumentos extends Componente<CocoDocumentosProps> {
 
   async #abrir(id: unknown): Promise<void> {
     try {
-      this.#abierto = await api.objeto('GET', `documento/${id}`);
+      this.#abierto = await (await operaciones())['extra.documentos.ver'](undefined, { id: String(id) });
       this.props = {};
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo abrir', 'danger');
+      avisar(mensajeError(e, 'No se pudo abrir'), 'danger');
     }
   }
 
   /** Corre una acción del detalle (anular, finalizar, nota crédito) y refresca. */
-  async #accion(ruta: string, pregunta: string, cuerpo: Fila = {}): Promise<void> {
+  async #accion(accion: 'anular' | 'finalizar' | 'nota-credito', pregunta: string): Promise<void> {
     if (!this.#abierto || !confirm(pregunta)) return;
     try {
-      const r = await api.objeto('POST', `documento/${this.#abierto['id']}/${ruta}`, cuerpo);
+      const op = await operaciones();
+      const id = { id: String(this.#abierto['id']) };
+      const r = accion === 'anular' ? await op['extra.documentos.anular'](undefined, id) : accion === 'finalizar' ? await op['extra.documentos.finalizar']({}, id) : await op['extra.documentos.nota-credito']({ fecha: hoy(), observaciones: '' }, id);
       limpiarCache();
       avisar('Listo', 'success');
-      this.#abierto = r['eliminado'] ? null : ruta === 'nota-credito' ? this.#abierto : r;
+      this.#abierto = r['eliminado'] ? null : accion === 'nota-credito' ? this.#abierto : r;
       await this.#cargar(this.props);
     } catch (e) {
-      avisar(e instanceof Error ? e.message : 'No se pudo completar', 'danger');
+      avisar(mensajeError(e, 'No se pudo completar'), 'danger');
     }
   }
 
   async #guardarCorto(clase: string, v: Fila): Promise<void> {
     const ficha = this.shadow?.querySelector('coco-ficha');
     try {
-      if (clase === 'AI') await api.post('inventario/ajuste', { fecha: v['fecha'], observaciones: v['observaciones'] ?? '', renglones: [{ producto: v['producto'], cantidad: v['cantidad'], ...(Number(v['costo_unitario']) > 0 ? { costo_unitario: v['costo_unitario'] } : {}) }] });
-      else await api.post(`pagos/${clase}`, { fecha: v['fecha'], tercero: v['tercero'], forma_pago: v['forma_pago'], observaciones: v['observaciones'] ?? '', conceptos: [{ cuenta: v['cuenta'], detalle: v['detalle'], valor: v['valor'] }] });
+      const op = await operaciones();
+      if (clase === 'AI') await op['extra.inventario.ajustar']({ fecha: texto(v, 'fecha'), observaciones: texto(v, 'observaciones'), renglones: [{ producto: texto(v, 'producto'), cantidad: num(v['cantidad']), ...(num(v['costo_unitario']) > 0 ? { costo_unitario: num(v['costo_unitario']) } : {}) }] });
+      else await op['extra.pagos.crear']({ fecha: texto(v, 'fecha'), tercero: texto(v, 'tercero'), forma_pago: texto(v, 'forma_pago'), observaciones: texto(v, 'observaciones'), abonos: [], conceptos: [{ cuenta: texto(v, 'cuenta'), detalle: texto(v, 'detalle'), valor: num(v['valor']) }] }, { clase });
       limpiarCache();
       this.#nuevo = false;
       avisar('Documento registrado', 'success');
       await this.#cargar(this.props);
     } catch (e) {
-      if (ficha) Object.assign(ficha, { props: { guardando: false, error: e instanceof Error ? e.message : 'No se pudo guardar' } });
+      if (ficha) Object.assign(ficha, { props: { guardando: false, error: mensajeError(e, 'No se pudo guardar') } });
     }
   }
 
@@ -136,7 +139,7 @@ class CocoDocumentos extends Componente<CocoDocumentosProps> {
         ${renglones}
         ${escribe && finalizado ? html`<iswc-button slot="footer" variant="text" color="danger" data-anular onclick=${() => void this.#accion('anular', 'Anular el documento revierte inventario, cartera y contabilidad. ¿Continuar?')}>Anular</iswc-button>` : null}
         ${escribe && d['estado'] === 'borrador' ? html`<iswc-button slot="footer" variant="text" color="danger" onclick=${() => void this.#accion('anular', '¿Eliminar este pendiente?')}>Eliminar</iswc-button><iswc-button slot="footer" onclick=${() => void this.#accion('finalizar', '¿Finalizar y contabilizar este documento?')}>Finalizar</iswc-button>` : null}
-        ${escribe && finalizado && venta ? html`<iswc-button slot="footer" variant="outlined" onclick=${() => void this.#accion('nota-credito', 'Se hará una nota crédito por todo lo que falte por devolver. ¿Continuar?', { fecha: hoy() })}>Nota crédito</iswc-button>` : null}
+        ${escribe && finalizado && venta ? html`<iswc-button slot="footer" variant="outlined" onclick=${() => void this.#accion('nota-credito', 'Se hará una nota crédito por todo lo que falte por devolver. ¿Continuar?')}>Nota crédito</iswc-button>` : null}
         <iswc-button slot="footer" variant="outlined" data-imprimir onclick=${() => this.#imprimir(d)}><iswc-icon slot="prefix" icon="mdi:printer"></iswc-icon>Imprimir</iswc-button>
       </iswc-dialog>`;
   }

@@ -62,7 +62,7 @@ class CocoFicha extends Componente<CocoFichaProps> {
       };
       llenar(c.opciones ?? []);
       const fuente = c.fuente;
-      if (fuente) void listaCacheada(fuente.ruta, sesion.empresa).then((lista) => llenar(opcionesDe(lista, fuente.valor, fuente.texto)));
+      if (fuente) void listaCacheada(fuente.entidad, sesion.empresa).then((lista) => llenar(opcionesDe(lista, fuente.valor, fuente.texto)));
       return select;
     }
     return html`<iswc-input data-campo=${c.nombre} label=${c.etiqueta} type=${TIPO_INPUT[c.tipo] ?? 'text'} value=${String(valor)} hint=${c.ayuda ?? ''} ?required=${c.requerido} ?disabled=${bloqueado}></iswc-input>`;

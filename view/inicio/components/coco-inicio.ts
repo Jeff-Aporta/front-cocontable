@@ -10,7 +10,7 @@ import css from 'iswc:css';
 import { Componente, html } from '../../../src/js/base/componente.js';
 import type { Fila } from '../../../src/js/consts/api/schemas.js';
 import type { SinProps } from '../../../src/js/consts/componentes/schemas.js';
-import { DEMO, api, sesion } from '../../../src/js/core/api.js';
+import { DEMO, mensajeError, operaciones, sesion } from '../../../src/js/core/api.js';
 import { dinero, num } from '../../../src/js/core/ui.js';
 import '../../../src/js/components/coco/coco-tabla.js';
 
@@ -42,11 +42,11 @@ class CocoInicio extends Componente<SinProps> {
 
   async #cargar(): Promise<void> {
     try {
-      this.#datos = await api.objeto('GET', 'tablero');
+      this.#datos = await (await operaciones())['extra.inicio.tablero']();
       this.#error = '';
     } catch (e) {
       this.#datos = null;
-      this.#error = e instanceof Error ? e.message : 'No se pudo cargar el tablero';
+      this.#error = mensajeError(e, 'No se pudo cargar el tablero');
     }
     this.props = {};
   }
