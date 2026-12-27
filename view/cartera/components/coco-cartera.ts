@@ -110,7 +110,7 @@ class CocoCartera extends Componente<CocoCarteraProps> {
       <coco-ficha oncoco-cerrar=${() => { this.#abonar = null; this.props = {}; }} oncoco-guardar=${(e: Event) => void this.#guardarAbono(props.tipo, Object(detalle(e)['valores']))}></coco-ficha>
     `);
     const doc = this.#abonar;
-    const campos = [{ nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', requerido: true, defecto: hoy() }, { nombre: 'valor', etiqueta: `Valor del abono (saldo ${dinero(doc?.['saldo'])})`, tipo: 'dinero', requerido: true, defecto: num(doc?.['saldo']) }, { nombre: 'forma_pago', etiqueta: 'Forma de pago', tipo: 'opcion', requerido: true, defecto: 'EFECTIVO', fuente: { ruta: 'formas-pago', valor: 'codigo', texto: 'nombre' } }, { nombre: 'observaciones', etiqueta: 'Observaciones' }].map((c) => CampoSchema.parse(c));
+    const campos = [{ nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', requerido: true, defecto: hoy() }, { nombre: 'valor', etiqueta: `Valor del abono (saldo ${dinero(doc?.['saldo'])})`, tipo: 'dinero', requerido: true, defecto: num(doc?.['saldo']) }, { nombre: 'forma_pago', etiqueta: 'Forma de pago', tipo: 'opcion', requerido: true, defecto: 'EFECTIVO', fuente: { entidad: 'forma-pago', valor: 'codigo', texto: 'nombre' } }, { nombre: 'observaciones', etiqueta: 'Observaciones' }].map((c) => CampoSchema.parse(c));
     const ficha = root.querySelector('coco-ficha');
     if (ficha) Object.assign(ficha, { props: { titulo: doc ? `Abono a ${doc['documento']} · ${doc['tercero_nombre']}` : '', campos, valores: {}, alta: true, abierta: !!doc, eliminable: false, guardando: false, error: '' } });
   }
