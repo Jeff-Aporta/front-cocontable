@@ -62,7 +62,7 @@ export const html = (strings: TemplateStringsArray, ...values: unknown[]): Docum
     if (v == null || v === false || v === true) continue;
     const evento = typeof v === 'function' ? acc.match(/\s+on([a-zA-Z][\w-]*)=\s*$/) : null;
     if (evento) {
-      acc = `${acc.slice(0, acc.length - evento[0].length)} data-ev="${handlers.length}"`;
+      acc = `${acc.slice(0, acc.length - evento[0].length)} data-ev${handlers.length}=""`;
       handlers.push({ evento: evento[1]!.toLowerCase(), fn: v as EventListener });
       continue;
     }
@@ -84,11 +84,11 @@ export const html = (strings: TemplateStringsArray, ...values: unknown[]): Docum
   for (const m of [...t.content.querySelectorAll<HTMLElement>('template[data-nodo]')]) {
     m.replaceWith(nodos[Number(m.dataset.nodo)] ?? document.createComment('nodo'));
   }
-  for (const n of [...t.content.querySelectorAll<HTMLElement>('[data-ev]')]) {
-    const h = handlers[Number(n.dataset.ev)];
-    if (h) n.addEventListener(h.evento, h.fn);
-    n.removeAttribute('data-ev');
-  }
+  handlers.forEach((h, i) => {
+    const n = t.content.querySelector<HTMLElement>(`[data-ev${i}]`);
+    n?.addEventListener(h.evento, h.fn);
+    n?.removeAttribute(`data-ev${i}`);
+  });
   return t.content;
 };
 
