@@ -34,7 +34,7 @@ try {
     await Deno.writeTextFile(temporal, JSON.stringify({ ...deno, imports: { ...imports, ...locales } }));
     const host = new URL(BASE_API).host;
     const salida = await new Deno.Command(Deno.execPath(), {
-      args: ['check', '--config', temporal, `--allow-import=api-cocontable.jeffaporta.workers.dev,cdn.jsdelivr.net,jsr.io,${host}`, 'src/js/', 'view/', 'tests/', 'scripts/'],
+      args: ['check', '--no-lock', '--config', temporal, `--allow-import=api-cocontable.jeffaporta.workers.dev,cdn.jsdelivr.net,jsr.io,${host}`, 'src/js/', 'view/', 'tests/', 'scripts/'],
       cwd: raiz,
       stdout: 'inherit',
       stderr: 'inherit',

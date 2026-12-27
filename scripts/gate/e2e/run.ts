@@ -22,9 +22,10 @@ const servidor = await asegurarServidor(raiz);
 Deno.env.set('E2E_BASE_URL', servidor.base);
 let codigo = 1;
 try {
+  // `--no-lock`: la siembra importa los módulos del API local (puerto variable); no se anotan en deno.lock.
   // El hijo hereda el mapa de imports del proceso (`--config deno.json`): sin el, el modulo remoto del kit
   // (`@iswc/pruebas`) no resuelve `zod` ("Import zod not a dependency").
-  const reporte = await correrPruebas({ archivos, raiz, aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check', '--config', join(raiz, 'deno.json')] }, ...opcionesDeArgv() });
+  const reporte = await correrPruebas({ archivos, raiz, aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check', '--no-lock', '--config', join(raiz, 'deno.json')] }, ...opcionesDeArgv() });
   console.log(resumirReporte(reporte));
   codigo = codigoSalida(reporte);
 } finally {
