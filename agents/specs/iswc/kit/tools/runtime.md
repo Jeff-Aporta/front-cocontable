@@ -1,4 +1,4 @@
-<!-- Copia de agents/skills/iswc-base/tools/runtime.md del kit Jeff-Aporta/is-webcomponents@937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7. No editar: se refresca con `deno task docs:kit`. -->
+<!-- Copia de agents/skills/iswc-base/tools/runtime.md del kit Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341. No editar: se refresca con `deno task docs:kit`. -->
 ---
 title: /iswc-base:runtime — APIs sin custom element
 description: "Herramientas del kit que no son tags iswc-*: APIs, esquemas y pruebas."
@@ -12,14 +12,14 @@ aliases: [runtime]
 Herramientas del kit que **no** son tags `iswc-*`. Los agentes deben conocerlas
 igual que el catálogo de componentes: no reinventar loader, hydrate MD, caché ni `IswcUi`.
 
-Índice compacto (siempre en la skill): sección **Módulos API** de [../SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/SKILL).  
-Inventario: [../catalog.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/catalog) § Módulos API.
+Índice compacto (siempre en la skill): sección **Módulos API** de [../SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/SKILL).  
+Inventario: [../catalog.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/catalog) § Módulos API.
 
 ---
 
 ## 1. `iswcLoader` — `core/loader.min.mjs`
 
-Guía larga: [`cdn/loader.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/src/cdn/loader.md).
+Guía larga: [`cdn/loader.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/cdn/loader.md).
 
 | API | Efecto |
 | --- | --- |
@@ -45,7 +45,7 @@ Pines de apps consumidoras: `deno task sync:pins` (`agents/scripts/sync-pins.mjs
 
 ## 2. `IswcUi` / `Ui` — `helpers/ui.min.mjs`
 
-Guía: [`helpers/ui.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/src/components/helpers/ui.md).
+Guía: [`helpers/ui.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/components/helpers/ui.md).
 
 | Export | Uso |
 | --- | --- |
@@ -76,7 +76,7 @@ Guías: `helpers/utils/md-lite.md`, `md-iswc-fences.md`, `md-hydrate.md`, `md-ed
 ## 4. `response-cache` — `helpers/response-cache.min.mjs`
 
 SWR en IndexedDB (`createResponseCache`, `IswcResponseCache`, `canonico`).  
-Guía: [`helpers/utils/response-cache.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/src/components/helpers/utils/response-cache.md).
+Guía: [`helpers/utils/response-cache.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/components/helpers/utils/response-cache.md).
 
 ---
 
@@ -121,7 +121,7 @@ initUrlCorta({ server: 'https://api.miapp.com/api' });   // o <html data-url-ser
 
 Tu server debe permitir la consulta desde el origen de la app (CORS) o estar en el mismo origen.
 Si la app carga el kit por el loader, `<iswc-empty-state>` se pide solo; si no, llévalo en su
-HTML. Spec: [`agents/specs/urls-cortas/spec.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/specs/urls-cortas/spec.md).
+HTML. Spec: [`agents/specs/urls-cortas/spec.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/specs/urls-cortas/spec.md).
 
 ---
 
@@ -134,7 +134,7 @@ en el vendor de build del kit (Paty ya lo importa). El loader pega `?h=` con `L.
 
 ## 7. IA en el navegador — `lib/ai/`
 
-Guía: [`src/ai/ai.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/src/ai/ai.md). Tag con UI: `<iswc-ai-tool>`.
+Guía: [`src/ai/ai.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/ai/ai.md). Tag con UI: `<iswc-ai-tool>`.
 
 | Módulo CDN | Exports |
 | --- | --- |
@@ -190,4 +190,4 @@ const items = await catalogo.controllers['items'].list();
 El aviso de version nueva es el evento `iswc:controllers-version` en `window` (detalle: `api`,
 `version`, `anterior`, `modulos`) y la opcion `alCambiarVersion`.
 
-Spec: [agents/specs/public-controllers/spec.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/specs/public-controllers/spec).
+Spec: [agents/specs/public-controllers/spec.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/specs/public-controllers/spec).

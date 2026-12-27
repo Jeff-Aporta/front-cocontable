@@ -1,4 +1,4 @@
-<!-- Copia de agents/skills/iswc-base/tools/migrate.md del kit Jeff-Aporta/is-webcomponents@937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7. No editar: se refresca con `deno task docs:kit`. -->
+<!-- Copia de agents/skills/iswc-base/tools/migrate.md del kit Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341. No editar: se refresca con `deno task docs:kit`. -->
 ---
 title: /iswc-base:migrate
 description: "Cómo se migra un frontend con framework (React, MUI, Svelte…) a vanilla + iswc-*."
@@ -31,8 +31,8 @@ mapean a qué tag `is-*`, cómo quedó el bootstrap, qué se eliminó del
 1. **Inventario de UI.** Listar cada componente de framework usado
    (`<Button>`, `<Dialog>`, `<DataGrid>`, `<Select>`, iconos, toasts, etc.)
    y su rol. No tocar lógica de negocio todavía.
-2. **Mapear cada uno a `is-*`.** Usar [../reference.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/reference)
-   (mapa intención → componente) y [../catalog.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/catalog)
+2. **Mapear cada uno a `is-*`.** Usar [../reference.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/reference)
+   (mapa intención → componente) y [../catalog.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/catalog)
    (inventario por categoría). Si no hay tag exacto, buscar el más cercano;
    solo si de verdad no existe, dejarlo para un wrapper de dominio mínimo.
 3. **Reemplazar los componentes de framework** uno a uno por el tag `is-*`
@@ -43,8 +43,8 @@ mapean a qué tag `is-*`, cómo quedó el bootstrap, qué se eliminó del
    (traduce) → tags `is-*` (pintan). Nada de UI genérica reimplementada
    en el wrapper de dominio.
 5. **Bootstrap CDN o local.** Sustituir el entrypoint del framework por el
-   bootstrap de [build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/tools/build) (CDN) o por copia local vía
-   [local.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/tools/local) si la app necesita funcionar sin red.
+   bootstrap de [build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/tools/build) (CDN) o por copia local vía
+   [local.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/tools/local) si la app necesita funcionar sin red.
 6. **Eliminar dependencias de framework** del gestor de paquetes de la app
    consumidora una vez migrados todos los componentes: quitar React/MUI/
    Svelte/Vue/etc., el bundler asociado (Vite/webpack/CRA…) y sus configs,
@@ -64,5 +64,5 @@ mapean a qué tag `is-*`, cómo quedó el bootstrap, qué se eliminó del
 
 ## Ver también
 
-- [build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/tools/build) — cómo estructurar el HTML/bootstrap resultante.
-- [local.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/tools/local) — si la app migrada necesita servir el kit sin CDN.
+- [build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/tools/build) — cómo estructurar el HTML/bootstrap resultante.
+- [local.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/tools/local) — si la app migrada necesita servir el kit sin CDN.

@@ -1,4 +1,4 @@
-<!-- Copia de agents/skills/iswc-base/tools/local.md del kit Jeff-Aporta/is-webcomponents@937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7. No editar: se refresca con `deno task docs:kit`. -->
+<!-- Copia de agents/skills/iswc-base/tools/local.md del kit Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341. No editar: se refresca con `deno task docs:kit`. -->
 ---
 title: /iswc-base:local
 description: "Cómo se traen copias locales del kit (JS + CSS) para iterar sin publicar el kit."
@@ -138,5 +138,5 @@ Cuando el usuario pida "actualiza a la última versión" / "trae el último SHA"
 
 ## Ver también
 
-- [../../is-cdn-install/SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/is-cdn-install/SKILL) — mecánica de espejos y resolución de `<ref>` cuando se usa CDN puro (sin local).
-- [build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/tools/build) — bootstrap general de una app nueva.
+- [../../is-cdn-install/SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/is-cdn-install/SKILL) — mecánica de espejos y resolución de `<ref>` cuando se usa CDN puro (sin local).
+- [build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/tools/build) — bootstrap general de una app nueva.

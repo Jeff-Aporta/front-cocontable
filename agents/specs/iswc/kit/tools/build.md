@@ -1,4 +1,4 @@
-<!-- Copia de agents/skills/iswc-base/tools/build.md del kit Jeff-Aporta/is-webcomponents@937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7. No editar: se refresca con `deno task docs:kit`. -->
+<!-- Copia de agents/skills/iswc-base/tools/build.md del kit Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341. No editar: se refresca con `deno task docs:kit`. -->
 ---
 title: /iswc-base:build
 description: "Cómo se funda una app ISWC nueva o se extiende una existente: el comando `/iswc-base:build`."
@@ -10,7 +10,7 @@ aliases: [build]
 # `/iswc-base:build`
 
 Fundar una app nueva o extender una existente reusando el kit `is-*` por
-CDN (o por copia local si la app ya corrió [/iswc-base:local](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/tools/local)).
+CDN (o por copia local si la app ya corrió [/iswc-base:local](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/tools/local)).
 
 ## Cuándo usarlo
 
@@ -21,8 +21,8 @@ CDN (o por copia local si la app ya corrió [/iswc-base:local](https://raw.githu
 ## Pasos
 
 1. **Leer antes de escribir código:**
-   - [../../is-cdn-install/SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/is-cdn-install/SKILL) — bootstrap, espejos, pin.
-   - [../SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/SKILL) — arquitectura de capas (kit / dominio / shell).
+   - [../../is-cdn-install/SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/is-cdn-install/SKILL) — bootstrap, espejos, pin.
+   - [../SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/SKILL) — arquitectura de capas (kit / dominio / shell).
    - `agents/specs/componentes.md` — índice de categorías.
 2. **Scaffold del HTML** con bootstrap CDN mínimo:
 
@@ -39,10 +39,10 @@ CDN (o por copia local si la app ya corrió [/iswc-base:local](https://raw.githu
    </html>
    ```
 
-   Si la app ya usa copia local (ver [local.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/tools/local)), apunta los `<link>`/`<script>`
+   Si la app ya usa copia local (ver [local.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/tools/local)), apunta los `<link>`/`<script>`
    a `vendor/iswc-base/...` en vez de jsDelivr.
 3. **Reusar tags existentes.** Para cada control visual: clasificar intención —
-   abrir [../catalog.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/catalog) o [../reference.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/reference) — confirmar API en el MD del módulo
+   abrir [../catalog.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/catalog) o [../reference.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/reference) — confirmar API en el MD del módulo
    (`src/components/<cat>/<modulo>.md`) — usar el tag. No inventar props/eventos.
 4. **Arquitectura de capas** (patrón jagudeloe / r2admin):
 
@@ -73,5 +73,5 @@ CDN (o por copia local si la app ya corrió [/iswc-base:local](https://raw.githu
 
 ## Ver también
 
-- [migrate.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/tools/migrate) — cuando la app de partida ya tiene un framework (React/MUI/Svelte/…).
-- [local.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/937a06bf5914f752e29fdc7b26cc9ebb7dabf0c7/agents/skills/iswc-base/tools/local) — cuando conviene servir el kit sin depender de CDN.
+- [migrate.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/tools/migrate) — cuando la app de partida ya tiene un framework (React/MUI/Svelte/…).
+- [local.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/skills/iswc-base/tools/local) — cuando conviene servir el kit sin depender de CDN.
