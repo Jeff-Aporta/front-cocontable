@@ -59,6 +59,8 @@ export default definirPruebas([
     categoria: 'what',
     async correr({ expect }) {
       expect('el API local responde', await apiVivo());
+      // El pie se pinta cuando llega el perfil: se espera a que exista en vez de leerlo de golpe.
+      for (let i = 0; i < 60 && (await enSombra(s.page, ['coco-app', '.pie .quien small'], 'text')) === null; i++) await new Promise((r) => setTimeout(r, 150));
       const quien = await enSombra(s.page, ['coco-app', '.pie .quien small'], 'text');
       expect('el pie dice que se ve la demo', quien === 'Viendo la demo', String(quien));
       const titulo = await enSombra(s.page, ['coco-app', '.pie .quien strong'], 'text');
