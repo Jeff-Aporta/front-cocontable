@@ -10,12 +10,13 @@
  * `deno task test:vendor` y el pre-push.
  */
 import { definirPruebas } from '@iswc/pruebas';
+import { BASE_API, startApi } from '../../scripts/gate/e2e/api-local.ts';
 import { detectarVendor } from '../../scripts/gate/detectar-vendor-controllers.mjs';
 
 /** La raíz del front (donde vive el código que se revisa). */
 const RAIZ = Deno.cwd();
-/** El manifiesto que publica el API (el contrato: los nombres de sus entidades). */
-const CONTRATO = 'https://api-cocontable.jeffaporta.workers.dev/api/public-controllers';
+/** El manifiesto que publica el API local de los e2e (el contrato: los nombres de sus entidades). */
+const CONTRATO = `${BASE_API}/public-controllers`;
 
 export default definirPruebas([
   {
@@ -30,18 +31,15 @@ export default definirPruebas([
   {
     nombre: 'vendor: ningún *.schemas.ts del front redeclara entidades del contrato',
     categoria: 'what',
-    async correr({ expect, saltar }) {
-      let hayContrato = true;
+    async correr({ expect }) {
+      const api = await startApi(RAIZ);
       try {
-        const r = await fetch(CONTRATO, { signal: AbortSignal.timeout(8000) });
-        hayContrato = r.ok;
-      } catch {
-        hayContrato = false;
+        const hallazgos = await detectarVendor(RAIZ, CONTRATO);
+        const detalle = hallazgos.map((h) => `${h.tipo} ${h.archivo}: ${h.detalle}`).join(' | ');
+        expect('ningún *.schemas.ts del front redeclara entidades del contrato', hallazgos.length === 0, detalle);
+      } finally {
+        await api.apagar();
       }
-      if (!hayContrato) saltar(`el API no publica el manifiesto (${CONTRATO}): sin contrato no se evalúa la regla`);
-      const hallazgos = await detectarVendor(RAIZ, CONTRATO);
-      const detalle = hallazgos.map((h) => `${h.tipo} ${h.archivo}: ${h.detalle}`).join(' | ');
-      expect('ningún *.schemas.ts del front redeclara entidades del contrato', hallazgos.length === 0, detalle);
     },
   },
 ]);

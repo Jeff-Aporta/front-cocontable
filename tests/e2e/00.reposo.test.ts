@@ -13,13 +13,14 @@
  * El API local lo levanta el runner con datos temporales (`scripts/gate/e2e/api-local.ts`).
  */
 import { definirPruebas } from '@iswc/pruebas';
+import { BASE_API } from '../../scripts/gate/e2e/api-local.ts';
 import { abrir, enSombra } from '../../scripts/gate/e2e/harness.ts';
 import type { Sesion } from './schemas.ts';
 
 let s: Sesion;
 
 /** API local de desarrollo (el que ve la app en localhost). */
-const API_LOCAL = 'http://127.0.0.1:8421/api';
+const API_LOCAL = BASE_API;
 
 /** ¿Responde el API local? */
 const apiVivo = async (): Promise<boolean> => {
@@ -56,7 +57,7 @@ export default definirPruebas([
   {
     nombre: 'reposo: el shell muestra el estado de invitado (demo, solo lectura)',
     categoria: 'what',
-    async correr({ expect, saltar }) {
+    async correr({ expect }) {
       expect('el API local responde', await apiVivo());
       const quien = await enSombra(s.page, ['coco-app', '.pie .quien small'], 'text');
       expect('el pie dice que se ve la demo', quien === 'Viendo la demo', String(quien));
