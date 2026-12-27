@@ -17,6 +17,24 @@ import type { Cliente as ClienteIdentidad } from '@cocontable/identity';
 import { FilaSchema } from '../consts/api/schemas.js';
 import type { Fila } from '../consts/api/schemas.js';
 
+/** Lo que se espera antes de repetir una lectura que cayó en un arranque en frío del Worker. */
+const ESPERA_ARRANQUE_MS = 900;
+
+/**
+ * El `fetch` de los controllers: una lectura que recibe 503 (arranque en frío del Worker) se repite una vez; una
+ * escritura nunca se repite sola.
+ */
+export const pedirConReintento: typeof fetch = async (entrada, opciones) => {
+  const metodo = (opciones?.method ?? (entrada instanceof Request ? entrada.method : 'GET')).toUpperCase();
+  const repetible = metodo === 'GET';
+  const copia = repetible && entrada instanceof Request ? entrada.clone() : entrada;
+  const res = await fetch(entrada, opciones);
+  if (res.status !== 503 || !repetible) return res;
+  await res.body?.cancel();
+  await new Promise((listo) => setTimeout(listo, ESPERA_ARRANQUE_MS));
+  return fetch(copia, opciones);
+};
+
 /** El estado ya cargado (uno por API). */
 let estado: EstadoControllers | null = null;
 /** La carga en curso (no se cargan dos veces). */
@@ -31,6 +49,7 @@ export function cargarControllers(api: string, opciones: OpcionesControllers): P
   if (cargando) return cargando;
   const config = {
     baseUrl: api,
+    fetch: pedirConReintento,
     token: opciones.token(),
     headers: () => ({ 'x-empresa': opciones.empresa() }),
     onFail: (fallo: { status: number }) => {
@@ -38,7 +57,7 @@ export function cargarControllers(api: string, opciones: OpcionesControllers): P
     },
   };
   cargando = (async () => {
-    const res = await fetch(`${api}/public-controllers`);
+    const res = await pedirConReintento(`${api}/public-controllers`);
     if (!res.ok) throw new Error(`El API respondió ${res.status} al pedir los controllers`);
     const manifiesto = ZManifiesto.parse(await res.json());
     await import(`${api}/${manifiesto.core.url}`);
@@ -54,7 +73,10 @@ export function cargarControllers(api: string, opciones: OpcionesControllers): P
     }
     estado = { api, manifiesto, dominio, identidad };
     return estado;
-  })();
+  })().finally(() => {
+    // Una carga que falló no se recuerda: la siguiente llamada lo vuelve a intentar.
+    cargando = null;
+  });
   return cargando;
 }
 

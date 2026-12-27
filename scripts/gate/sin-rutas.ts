@@ -4,7 +4,7 @@
  *
  * Revisa `src/` y `view/` (sin comentarios) y avisa de:
  *   - `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` o `sendBeacon` fuera de la lista cerrada de abajo;
- *   - un método HTTP escrito como texto (`'GET'`, `"POST"`…);
+ *   - un método HTTP escrito como texto (`'GET'`, `"POST"`…) fuera del transporte de los controllers;
  *   - las llamadas viejas (`pedir(`, `api.get/post/put/del/lista/objeto(`, `rutaLista`, `rutaUno`);
  *   - `baseApi(` fuera de `core/api.ts` (solo ese fichero sabe dónde está el API).
  *
@@ -18,13 +18,16 @@ export type Hallazgo = { archivo: string; linea: number; regla: string; texto: s
 
 /** Los únicos ficheros que pueden llamar a `fetch`, con el motivo. */
 export const FETCH_PERMITIDO: Record<string, string> = {
-  'src/js/core/controladores.ts': 'pide el manifiesto de public-controllers: es el cargador del controller genérico',
+  'src/js/core/controladores.ts': 'pide el manifiesto de public-controllers y es el transporte de los controllers (repite una lectura con 503)',
   'view/demo/components/coco-galeria.ts': 'pide los assets de la demo (manifest.json y sus fichas), no un API',
 };
 
+/** El transporte de los controllers: el único que mira el método, para no repetir nunca una escritura. */
+const TRANSPORTE = 'src/js/core/controladores.ts';
+
 const REGLAS: { nombre: string; patron: RegExp; permitido?: (archivo: string) => boolean }[] = [
   { nombre: 'fetch a mano', patron: /\b(fetch|XMLHttpRequest|WebSocket|EventSource)\s*\(|\bnew\s+(WebSocket|EventSource|XMLHttpRequest)\b|\bsendBeacon\s*\(/, permitido: (a) => a in FETCH_PERMITIDO },
-  { nombre: 'método HTTP escrito', patron: /['"`](GET|POST|PUT|PATCH|DELETE)['"`]/ },
+  { nombre: 'método HTTP escrito', patron: /['"`](GET|POST|PUT|PATCH|DELETE)['"`]/, permitido: (a) => a === TRANSPORTE },
   { nombre: 'llamada vieja al API', patron: /\bpedir\s*\(|\bapi\.(get|post|put|del|lista|objeto)\s*\(|\brutaLista\b|\brutaUno\b/ },
   { nombre: 'dirección del API fuera de core/api.ts', patron: /\bbaseApi\s*\(/, permitido: (a) => a === 'src/js/core/api.ts' },
 ];

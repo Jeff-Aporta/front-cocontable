@@ -26,6 +26,7 @@ export default definirPruebas([
     correr({ expect }) {
       const regla = reglasDe('src/js/core/x.ts', "const metodo = 'POST';");
       expect('un método HTTP escrito da hallazgo', regla.includes('método HTTP escrito'), regla.join(','));
+      expect('el transporte de los controllers sí mira el método', reglasDe('src/js/core/controladores.ts', "const m = 'GET';").length === 0);
     },
   },
   {
