@@ -102,6 +102,19 @@ export default definirPruebas([
         if (!hayTabla) await new Promise((r) => setTimeout(r, 150));
       }
       expect('el catálogo pinta su tabla (los entities llegan por el módulo del API)', hayTabla === true);
+      const rowsOf = (): Promise<number> => s.page.evaluate(() => {
+        const catalogo = document.querySelector('coco-app')?.shadowRoot?.querySelector('main.trabajo coco-catalogo');
+        const grid = catalogo?.shadowRoot?.querySelector('coco-tabla')?.shadowRoot?.querySelector('iswc-ag-grid');
+        return grid?.shadowRoot?.querySelectorAll('[role="row"] [role="gridcell"]:first-child, tbody tr').length ?? 0;
+      });
+      let rows = 0;
+      for (let i = 0; i < 100 && rows < 2; i++) {
+        rows = await rowsOf();
+        if (rows < 2) await new Promise((r) => setTimeout(r, 150));
+      }
+      expect('la empresa demo trae varios clientes', rows >= 2, `${rows} filas`);
+      const avisos = await s.page.evaluate(() => document.querySelector('iswc-toast')?.shadowRoot?.textContent ?? '');
+      expect('ningún aviso enseña un error interno', !avisos.includes('invalid_type'), avisos.slice(0, 200));
       const titulo = await enSombra(s.page, ['coco-app', 'main.trabajo', 'coco-catalogo', 'h1.titulo'], 'text');
       diag(`catálogo: ${String(titulo)}`);
       expect('el catálogo es el de clientes', String(titulo).includes('Clientes'), String(titulo));

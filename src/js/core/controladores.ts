@@ -74,7 +74,9 @@ export function controlador(dominio: Cliente, entidad: string): Controlador | nu
   const crudos: Record<string, ControladorCrudo> = dominio.controllers;
   const crudo = crudos[entidad];
   if (!crudo) return null;
-  const fila = (dato: unknown): Fila => FilaSchema.parse(dato);
+  // El cliente publicado devuelve instancias (POJO: columnas como accesores y `toJSON`) y `z.record` solo admite objetos
+  // planos: se valida lo que la instancia dice que es.
+  const fila = (dato: unknown): Fila => FilaSchema.parse(JSON.parse(JSON.stringify(dato ?? null)));
   const nulo = (dato: unknown): Fila | null => (dato === null || dato === undefined ? null : fila(dato));
   return {
     list: async () => (await crudo.list()).map(fila),
