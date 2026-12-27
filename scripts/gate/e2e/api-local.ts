@@ -2,15 +2,17 @@
 /**
  * api-local.ts — el API de `api-cocontable` para los e2e: el mismo `local.ts` de desarrollo, con datos temporales.
  *
- * La app en localhost busca su API en el puerto 8421, así que el puerto es fijo. Si ya hay uno respondiendo se usa y no
- * se apaga. La carpeta es la hermana del repo o, en un worktree, la del clon principal; `COCO_API_DIR` la cambia.
+ * La app en localhost busca su API en el puerto 8421 (`COCO_API_PORT` lo cambia: el servidor de los e2e reescribe la
+ * `<meta>` de `index.html` al servirla). Si ya hay uno respondiendo se usa y no se apaga. La carpeta es la hermana del repo o, en un worktree, la del clon principal; `COCO_API_DIR` la cambia.
  */
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { Servidor } from './schemas.ts';
 
-const PORT = 8421;
-const BASE = `http://127.0.0.1:${PORT}/api`;
+export const PUERTO_API = Number(Deno.env.get('COCO_API_PORT') ?? 8421);
+const PORT = PUERTO_API;
+export const BASE_API = `http://127.0.0.1:${PORT}/api`;
+const BASE = BASE_API;
 /** Con la caché de Deno vacía el arranque baja sus dependencias. */
 const START_MS = 120_000;
 
@@ -25,7 +27,7 @@ const alive = async (): Promise<boolean> => {
 };
 
 /** La carpeta del API, o un error que dice dónde se buscó. */
-async function apiDir(root: string): Promise<string> {
+export async function apiDir(root: string): Promise<string> {
   const git = await new Deno.Command('git', { args: ['rev-parse', '--path-format=absolute', '--git-common-dir'], cwd: root, stderr: 'null' }).output();
   const main = dirname(new TextDecoder().decode(git.stdout).trim());
   const places = [Deno.env.get('COCO_API_DIR'), resolve(root, '..', 'api-cocontable'), resolve(main, '..', 'api-cocontable')].filter((d): d is string => !!d);

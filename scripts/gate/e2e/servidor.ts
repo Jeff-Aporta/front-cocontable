@@ -7,7 +7,9 @@
  *     responde, se REUSA y se deja vivo (no se mata lo que no se encendió). Si no, se levanta (dueño)
  *     y se apaga al terminar. Si está ocupado por otra cosa, sube hasta +50.
  */
+import { join } from 'node:path';
 import { serveDir } from '@std/http/file-server';
+import { PUERTO_API } from './api-local.ts';
 import type { Servidor } from './schemas.ts';
 
 const vivo = async (url: string) => {
@@ -19,6 +21,16 @@ const vivo = async (url: string) => {
     return false;
   }
 };
+
+/** Sirve la carpeta; con `COCO_API_PORT` distinto del de siempre, `index.html` apunta el API local a ese puerto. */
+async function servir(req: Request, raiz: string): Promise<Response> {
+  const ruta = new URL(req.url).pathname;
+  if (PUERTO_API !== 8421 && (ruta === '/' || ruta === '/index.html')) {
+    const html = (await Deno.readTextFile(join(raiz, 'index.html'))).replace('127.0.0.1:8421', `127.0.0.1:${PUERTO_API}`);
+    return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  }
+  return serveDir(req, { fsRoot: raiz, quiet: true });
+}
 
 export async function asegurarServidor(raiz: string): Promise<Servidor> {
   const externa = Deno.env.get('E2E_BASE_URL');
@@ -32,7 +44,7 @@ export async function asegurarServidor(raiz: string): Promise<Servidor> {
     }
     try {
       const ac = new AbortController();
-      const srv = Deno.serve({ port, hostname: '127.0.0.1', signal: ac.signal, onListen: () => {} }, (req) => serveDir(req, { fsRoot: raiz, quiet: true }));
+      const srv = Deno.serve({ port, hostname: '127.0.0.1', signal: ac.signal, onListen: () => {} }, (req) => servir(req, raiz));
       console.log(`[e2e] servidor propio en ${url}`);
       return {
         base: url,
