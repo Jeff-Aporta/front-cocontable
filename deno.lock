@@ -848,6 +848,9 @@
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341/dist/cdn/build/precarga-boot.schemas.ts": "fbbff439616086df59b0fa5056a5abac09ebcaa73843346830c771e7bc06cb0a",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341/dist/cdn/build/precarga-boot.ts": "d1e6cdc624722a5b6268aa95790999e991cd157057303383e6eba95d6869d215",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341/dist/cdn/build/stamp-hashes.ts": "71276bd7c75aab72addfa25d59208eb3cbe3d60155ba402df7a0828bce5a11b6",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341/dist/cdn/vendor-distributions/shared/testing/pruebas.ts": "7c31d651688747eda08cdb993437639e06ed9529ededc565c1de59fffcf68f66",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341/dist/cdn/vendor-distributions/shared/testing/salud-sqlite.ts": "2f0537be3bd055b6e03f81b5594ada47686feba150ace01296c4e55aa5d1ba65",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341/dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts": "9744540a0d65de203bdc774d89b26f1312caffa8ed4c78abc18a120519c5cea1",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/_chunks/chunk-5XFYD3KA.mjs": "dbe15c2b9633a1b8567aa323eccc254657465c1d2b72ca7c663902e78b034204",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/_chunks/chunk-7KABUODH.mjs": "3c038dba3710582371253fe89cb8581e3e4ad90e818662710ba64b005d97ee78",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@8255b7a8f45cf8fbab3007e62e7ccc45867d61cf/dist/cdn/_chunks/chunk-CMZVHIC2.mjs": "8bce1d3aa493e16931085499d11b51b9169c60048ccac5a3c4ca07fe72356f72",
@@ -984,7 +987,7 @@
     "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b6fcbdc395b70cfb0013b1a9c255f331547adaaa/src/previews/_kit/schemas/anatomia.schemas.ts": "ba70924ded149108e62cac5b4e0bbe66af2f4ef7d6cd2b4fd46eca2d419b7ccf",
     "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b6fcbdc395b70cfb0013b1a9c255f331547adaaa/src/previews/_kit/schemas/component.schemas.ts": "a4ebb8b074b04c999bda32af9ff89151a6c9a4f0269547b86909bf5e97e37f4c",
     "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b6fcbdc395b70cfb0013b1a9c255f331547adaaa/src/previews/_kit/schemas/eventos.schemas.ts": "37814c3c46eb25b22eef58501365d45290dd2a8262e4c90c127d83ed6bcaf3e8",
-    "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/vendor-distributions/client/tools/download-iconify.mjs": "d64901f87a7082b73553a6dcd82a9107ba2dcde1fcf821d23512193a8a3f7b54"
+    "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/vendor-distributions/client/tools/download-iconify.mjs": "44d22ff9f1bfe7615cd612c67e66ca66dbfffabd9f80e491c4e43fd6cd5133ff"
   },
   "workspace": {
     "dependencies": [

@@ -3,7 +3,10 @@
 // Sistema comun del kit: recorre la carpeta, toma solo los *.test.ts, importa la lista que cada uno
 // exporta por defecto (`definirPruebas`) y corre las pruebas UNA POR UNA, con cooldown (x600: un
 // verde reciente no se repite; un rojo corre siempre). Un id repetido entre archivos aborta la corrida.
-//   deno task test:health [--solo=a,b] [--categoria=what|how] [--sin-cooldown]
+//   deno task test:health [--solo=a,b] [--categoria=what|how]
+// REGLA DURA: el cooldown no se salta jamas: la puerta `cooldown-puerta.mjs` (importada la primera)
+// rechaza el atajo, con mensaje claro y codigo de salida 2.
+import "./cooldown-puerta.mjs";
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { codigoSalida, correrCarpeta, opcionesDeArgv, resumirReporte } from '@iswc/pruebas';
@@ -18,6 +21,8 @@ const reporte = await correrCarpeta({
   // (`@iswc/pruebas`) no resuelve `zod` ("Import zod not a dependency").
   aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check', '--config', join(raiz, 'deno.json')] },
   ...opcionesDeArgv(),
+  // El atajo jamas se pide al motor de pruebas (la puerta ya lo habria rechazado).
+  sinCooldown: false,
 });
 console.log(resumirReporte(reporte));
 mkdirSync(join(raiz, '.tmp'), { recursive: true });
